@@ -11,7 +11,9 @@
 <img src="android.svg" width="410" alt="Android APK — Coming soon"><br>
 <img src="iphone.svg" width="410" alt="iPhone IPA — Coming soon">
 
-In development · No public builds available yet\n\n[GitHub Releases](https://github.com/calke96861/Executive-Disorder-Releases/releases)
+In development · No public builds available yet
+
+[GitHub Releases](https://github.com/calke96861/Executive-Disorder-Releases/releases)
 
 
 </div>
@@ -47,11 +49,9 @@ Concept art and planned gameplay. Features may change during development.
 
 <div align="center">
 
-**More from our studio**
+**Explosive Designs Game Studio**
 
 
 <img src="studio.png" width="125" alt="Explosive Designs Game Studio">
-
-**Explosive Designs Game Studio**
 
 </div>
