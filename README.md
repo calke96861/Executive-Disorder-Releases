@@ -1,28 +1,25 @@
-<div align="center">
+<p align="center"><a href="https://calke96861.github.io/Executive-Disorder-Releases/"><img src="poster.jpg" width="100%" alt="Executive Disorder"></a></p>
 
-<a href="https://calke96861.github.io/Executive-Disorder-Releases/"><img src="poster.jpg" width="100%" alt="Executive Disorder — Visit the official game preview"></a>
+<p align="center"><a href="https://calke96861.github.io/Executive-Disorder-Releases/"><img src="homepage.svg" width="560" alt="Visit the Executive Disorder homepage"></a></p>
+
+<p align="center">
+<a href="https://calke96861.github.io/Potato-Panic-Releases/"><img width="143" src="games/Potato-Panic-Releases.svg" alt="Potato Panic"></a>
+<a href="https://calke96861.github.io/LegalCrime2027-Releases/"><img width="143" src="games/LegalCrime2027-Releases.svg" alt="Legal Crime 2027"></a>
+<a href="https://calke96861.github.io/Hold-My-Beer-Releases/"><img width="143" src="games/Hold-My-Beer-Releases.svg" alt="Hold My Beer"></a>
+<a href="https://calke96861.github.io/Back-It-Up-Releases/"><img width="143" src="games/Back-It-Up-Releases.svg" alt="Back It Up!"></a>
+<a href="https://calke96861.github.io/Core-Rush-Releases/"><img width="143" src="games/Core-Rush-Releases.svg" alt="Core Rush"></a>
+</p>
 
 # Executive Disorder
 
 **Run the country. Manage the chaos. Try not to get impeached.**
 
-### [★ Explore the game and meet the candidates ★](https://calke96861.github.io/Executive-Disorder-Releases/)
-
-<img src="android.svg" width="410" alt="Android APK — Coming soon"><br>
-<img src="iphone.svg" width="410" alt="iPhone IPA — Coming soon">
-
-In development · No public builds available yet
+<p align="center">
+<img src="mobile-apk.svg" width="46%" alt="Android APK — Coming soon">
+<img src="mobile-ipa.svg" width="46%" alt="iPhone IPA — Coming soon">
+</p>
 
 [GitHub Releases](https://github.com/calke96861/Executive-Disorder-Releases/releases)
-
-
-</div>
-
-<p align="center">
-<a href="https://calke96861.github.io/Potato-Panic-Releases/"><img src="explore-0.svg" width="960" alt="Explore Potato Panic"></a><br>
-<a href="https://calke96861.github.io/LegalCrime2027-Releases/"><img src="explore-1.svg" width="960" alt="Explore Legal Crime 2027"></a><br>
-<a href="https://calke96861.github.io/Hold-My-Beer-Releases/"><img src="explore-2.svg" width="960" alt="Explore Hold My Beer"></a>
-</p>
 
 ## Your first presidential briefing
 
@@ -47,11 +44,4 @@ Concept art and planned gameplay. Features may change during development.
 
 ---
 
-<div align="center">
-
-**Explosive Designs Game Studio**
-
-
-<img src="studio.png" width="125" alt="Explosive Designs Game Studio">
-
-</div>
+<p align="center"><img class="studio-logo" src="https://raw.githubusercontent.com/calke96861/Potato-Panic-Releases/main/show/explosive-designs.png" width="144" alt="Explosive Designs Game Studio"><br><strong>EXPLOSIVE DESIGNS GAME STUDIO</strong><br><em>Serious about having fun.</em></p>
