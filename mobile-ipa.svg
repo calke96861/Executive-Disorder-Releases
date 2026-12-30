@@ -1,3 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 102" width="360" height="102">
-<rect x="2" y="2" width="356" height="98" rx="23.46" fill="#102547" stroke="#afdcff" stroke-width="3"/>
-<g fill="#afdcff" font-family="Arial,Helvetica,sans-serif" font-weight="bold" text-anchor="middle"><text x="180" y="40" font-size="26">iPhone IPA</text><text x="180" y="77" font-size="30">Coming soon</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="84" viewBox="0 0 340 84"><rect x="1" y="1" width="338" height="82" rx="12" fill="#10233b" stroke="#d9af66" stroke-width="2"/><g font-family="Arial,sans-serif" text-anchor="middle"><text x="170" y="36" fill="#ffe1a0" font-size="23" font-weight="bold">iPhone IPA ↓</text><text x="170" y="61" fill="#fff6e3" font-size="15">Unsigned · Signing required</text></g></svg>
