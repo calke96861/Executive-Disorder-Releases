@@ -1,16 +1,18 @@
-[![Executive Disorder · Everybody Wants Your Job](presidency.jpg)](https://calke96861.github.io/Executive-Disorder-Releases/play.html)
+[![Executive Disorder · The Hill Files](presidency.jpg)](https://calke96861.github.io/Executive-Disorder-Releases/play.html)
 
 # Executive Disorder
 
-Your rival wants your job. Your VP wants to hear the offer. **Who’s running the country?**
+You told America the clerks kept the tips. **The cashier kept the receipts.**
 
-**[Play the current browser edition](https://calke96861.github.io/Executive-Disorder-Releases/play.html)** · [Game page and video](https://calke96861.github.io/Executive-Disorder-Releases/#briefing) · [Download the offline HTML](https://github.com/calke96861/Executive-Disorder-Releases/releases/download/browser-presidency-1/Executive-Disorder.html)
+**[Play the current browser edition](https://calke96861.github.io/Executive-Disorder-Releases/play.html)** · [Game page and video](https://calke96861.github.io/Executive-Disorder-Releases/#briefing) · [Download the offline HTML](https://github.com/calke96861/Executive-Disorder-Releases/releases/download/browser-hill-files-1/Executive-Disorder.html)
 
-## Everybody Wants Your Job
+## The Hill Files
 
 Choose one of seven fictional presidents and appoint eight advisers from 24 candidates. Start in the White House. Set your own schedule, handle emergency calls or see how the press covers an early lid.
 
-<p align="center"><img width="30%" src="WhiteHouse.png" alt="White House schedule"> <img width="30%" src="East.png" alt="East Wing files"> <img width="30%" src="Debate.png" alt="Debate night"></p>
+Open **White House → Hill files**. Pick any of ten optional stories through window 11. A prior decision can unlock a fourth response. Staff and congressional sponsors remember what you did. A whistleblower can take evidence to a committee, and Tucker can put your promise on tape.
+
+<p align="center"><img width="30%" src="HillFiles.png" alt="House and Senate files"> <img width="30%" src="Kiosk.png" alt="Passport tips"> <img width="30%" src="Whistleblower.png" alt="A whistleblower comes forward"></p>
 
 - **Campaign trail** · Meet voters, raise private funds and decide what to do when your rival approaches your VP. Your own remarks can become an attack ad.
 - **East Wing files** · Investigate a fictional alien bunker rumor. Check back next window for the contractor’s explanation.

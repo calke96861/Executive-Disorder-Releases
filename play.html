@@ -742,7 +742,10 @@ const Republic = (() => {
   // A protected appointment is an extra chance to act on the platform.
   function next(s) {
     if(s.response || s.agenda)throw Error('Unresolved calendar')
-    if(s.turn===12){s.done=true;s.stage='complete';return}
+    if(s.turn===12){
+      for(const r of s.dc?.files||[])if(r.phase==='open')closeFile(s,r,(office,title,fact)=>s.dc.feed.push({turn:s.turn,office,title,fact}))
+      s.done=true;s.stage='complete';return
+    }
     s.turn++
     s.response=1;s.agenda=1
     s.stage=['','spill','canada','callback','inquiry','shift','winter','district','midterms','warning','flood','delivery','election'][s.turn]
@@ -2056,6 +2059,12 @@ const Republic = (() => {
       answer='I ordered it. The cashier got the number right.'
       q.backfire=true
     }
+    const witness=desk==='tucker'&&d.files?.find(r=>r.phase==='open')
+    if(witness){
+      question=witness.member+' has your order. '+files[witness.i].proof+' Will you protect the witness?'
+      answer='Yes. Preserve the records and protect the witness.'
+      q.backfire=true
+    }
     if(jab)question='Last time you graded my intelligence. Today, just the question. '+question
     q.backfire=q.backfire||jab||!!(d.call&&!d.call.answer)
     const options=q.options.map(o=>({...o,quote:o.quote.replace('Bill',name)}))
@@ -2067,8 +2076,8 @@ const Republic = (() => {
       options[2].effects={base:-5,approval:-2,trust:-3}
       options[2].reaction=jab?'Even your fans remember this routine.':'Your supporters wanted an update. The jab backfires.'
     }
-    if(s.turn===2)options.unshift({id:'friday',title:'Promise a Friday release',quote:'I’ll publish the summary by Friday.',effects:{approval:2},reaction:'Send the summary in Around Washington before window 3 or face the hearing.'})
-    if(s.turn===3&&d.promise&&!d.kept)options.unshift({id:'late',title:'Release the late summary',quote:'Here it is, late and unedited.',effects:{trust:3,progress:-3},reaction:'The chair accepts the late filing. The missed deadline stays on the record.'})
+    if(!witness&&s.turn===2)options.unshift({id:'friday',title:'Promise a Friday release',quote:'I’ll publish the summary by Friday.',effects:{approval:2},reaction:'Send the summary in Around Washington before window 3 or face the hearing.'})
+    if(!witness&&s.turn===3&&d.promise&&!d.kept)options.unshift({id:'late',title:'Release the late summary',quote:'Here it is, late and unedited.',effects:{trust:3,progress:-3},reaction:'The chair accepts the late filing. The missed deadline stays on the record.'})
     options.push({id:'dodge',title:'Send the press secretary',quote:'My press secretary will follow up.',effects:{trust:-1,congress:2},reaction:'The press office sends the public record and gets the next invitation.'},
       {id:'walk',title:calendarEntry(s)?.lid?'Leave it unanswered':'End questions',effects:{base:q.backfire?-2:2,approval:-2},reaction:'The network airs the unanswered question.'})
     return {...q,question,options,name,outlet,desk}
@@ -2086,6 +2095,11 @@ const Republic = (() => {
     }else if(tone==='straight'&&desk==='gloria'&&s.dc.bargain?.phase==='inquiry'){
       s.dc.bargain.admitted=true
       o.reaction='Your admission is on tape. You can still release or defend the list this window.'
+    }
+    const witness=s.dc.files?.find(r=>r.phase==='open')
+    if(witness&&desk==='tucker'&&tone==='straight'){
+      witness.promised=true
+      o.reaction='Your pledge is on tape. Protect the witness or publish redacted records in Hill files this window. Breaking your word costs 2 more campaign points.'
     }
     if(tone==='friday')s.dc.promise=true
     if(tone==='late')s.dc.late=true
@@ -2498,6 +2512,180 @@ const Republic = (() => {
   }
   // The calendar remains a set of reminders. Only committed orders enter history.
   const tickets=['Maxine Sterling','Hank Huddle','Mira Reyes','Rex Razzle','Arthur Lin','Dorian Banks']
+  // Each file has a sponsor, a staff lead, and a paper trail. The last
+  // ordinary response creates evidence. A prior decision can open a fourth.
+  const files=[
+    {title:'Your Free Trial of America Has Ended',place:'hearing',member:2,staff:2,
+     lead:'Efficiency canceled a monthly charge called “America.” Every permit printer now says DEMO.',
+     choices:[
+      ['Restore the license','Open the permit counters.',{cash:-2,service:3},'The first permit authorizes the purchase of a printer.'],
+      ['Send paper forms','Give clerks a manual fallback.',{service:-2,trust:2},'A clerk brings the last working fax to the hearing. During the oath it asks her to rate the call.'],
+      ['Demand a televised hearing','Blame the vendor. Omit your cancellation order.',{base:3,service:-2},'The vendor swears to tell the truth for the first 30 days.']],
+     source:'Procurement clerk',proof:'The cancellation bears a White House signature. The hearing packet omits page one.',
+     link:[9,1,'Invoke the kiosk contract','Use the audit’s emergency access clause.',{service:3,trust:1},'The systems come back up. A printer issues a receipt for itself.']},
+    {title:'The Acting Acting Press Secretary',place:'press',member:1,staff:8,
+     lead:'The briefing bot promises every household a tax cut. A reporter asks who will introduce the bill. The bot says “Dad.”',
+     choices:[
+      ['Correct the record','Tell voters Congress has no such bill.',{approval:-2,trust:3},'The bot cites your correction as proof it predicted a correction.'],
+      ['Let it take questions','Give the press office the full transcript.',{trust:1,base:-2},'Asked for a source, it plays a campaign clip.'],
+      ['Stand by the promise','Order staff to label the promise “passed.”',{base:4,trust:-2},'The bot awards itself a signing pen.']],
+     source:'Transcript editor',proof:'The version history shows “proposed” replaced by “passed” after the briefing.',
+     link:[6,0,'Block the bot’s outgoing calls','Use the carrier filter before it phones every voter.',{trust:3},'The bot leaves itself a message and announces bipartisan agreement.']},
+    {title:'Too Big to Reenter',place:'spill',member:2,staff:1,
+     lead:'A space tourism CEO needs a ride home. His company has just declared gravity a government overreach. Rescue teams are already moving.',
+     choices:[
+      ['Seek reimbursement','Rescue now. Ask the company to cover the bill.',{cash:-1,trust:3},'The CEO asks if the invoice is tax deductible.'],
+      ['Accept a foreign rescue','Let another country share the credit.',{service:2,base:-2},'The capsule lands safely. The welcoming committee asks for his luggage receipt.'],
+      ['Sponsor the rescue broadcast','Give the CEO’s network exclusive footage without disclosing the deal.',{approval:3,cash:-2},'After landing, the capsule plays an unskippable ad before anyone can open the door.']],
+     source:'Flight controller',proof:'The landing log records an advertising delay. The official video cuts those seconds.',
+     link:[8,0,'Call the joint research fleet','Use the shared recovery ship.',{service:3},'Two flags fly over a seasick billionaire. Both crews decline a tip in stock.']},
+    {title:'The Egg Summit',place:'diner',member:0,staff:2,
+     lead:'A diner owner has changed “market price” from the lobster to the omelet. The breakfast caucus wants action.',
+     choices:[
+      ['Open import talks','Seek a temporary supply agreement.',{service:2,base:-2},'The first shipment clears customs. Each egg gets its own tiny stamp.'],
+      ['Fund farm recovery','Help farms restock.',{cash:-2,service:3},'The co-op delivers its first dozen. The diner takes the lock off the menu.'],
+      ['Televise a cheap breakfast','Use county supplies and leave the cost off camera.',{approval:4,service:-2},'Your breakfast uses the county supply. The diner bills you for 400 substitutions.']],
+     source:'County purchasing aide',proof:'The invoice charges the school breakfast account for the televised omelet.',
+     link:[5,1,'Use the diner delivery lane','Dispatch the traffic team to clear the egg trucks.',{service:3},'For the first time in weeks the special includes breakfast.']},
+    {title:'Mandatory Voluntary Return to Office',place:'white',member:2,staff:2,
+     lead:'Employees have been called back. The agency sold its desks to meet last year’s savings target.',
+     choices:[
+      ['Stagger the shifts','Keep counters open late.',{service:3,approval:-1},'Two shifts share one chair. The handover is televised like a relay.'],
+      ['Let managers decide','Keep remote desks staffed.',{trust:2,base:-2},'An entire office votes to work from the parking lot for the Wi-Fi.'],
+      ['Order full attendance','Count standing room as accessible workstations.',{base:3,service:-2},'The VP cuts a ribbon on a folding chair. The chair immediately folds.']],
+     source:'Facilities inspector',proof:'The seating plan lists the wheelchair ramp as fourteen desks.',
+     link:[0,1,'Open neighborhood counters','Use the paper forms at local libraries.',{service:3,trust:1},'The first permit goes out between story time and a very heated book club.']},
+    {title:'The Fifty-First State of Emergency',place:'bridge',member:1,staff:2,
+     lead:'A map app routes interstate traffic through a diner parking lot. The governor wants the road back. The diner wants a second grill.',
+     choices:[
+      ['Negotiate a map fix','Give engineers time to correct the route.',{trust:2,approval:-1},'The app now recommends driving through the gift shop.'],
+      ['Send traffic help','Protect the hospital and delivery lanes.',{cash:-1,service:3},'An ambulance gets through. A trucker orders pie by mile marker.'],
+      ['Visit the diner','Reserve the emergency lane for the motorcade. Report it clear.',{approval:3,service:-3},'Your motorcade blocks the detour. The diner starts offering overnight rates.']],
+     source:'County dispatcher',proof:'The dispatch tape puts the motorcade in the emergency lane for forty minutes.',
+     link:[3,1,'Borrow the co-op shuttle','Run farm vans between the diner and the clinic.',{service:3},'Jo clocks in on time. So do six chickens.']},
+    {title:'The National Do Not Call List',place:'capitol',member:1,staff:8,
+     lead:'Your own fundraiser just called the Situation Room to ask whether you approve of yourself.',
+     choices:[
+      ['Back a carrier filter','Include your campaign in the opt-out.',{trust:3,base:-2},'The first number blocked is your own. The Situation Room applauds in silence.'],
+      ['Suspend your phone bank','Ask volunteers to knock on doors.',{trust:2,approval:-1},'Volunteers knock on the Situation Room door.'],
+      ['Exempt campaign calls','Mark fundraising appeals as emergency messages.',{base:3,trust:-2},'A submarine pledges twelve dollars to get off the line.']],
+     source:'Switchboard operator',proof:'The emergency call sheet uses donor IDs instead of incident numbers.',
+     link:[1,0,'Publish the bot correction','Send carriers the corrected script and retract the pitch.',{trust:3},'The recorded apology asks listeners to press one to forgive you.']},
+    {title:'The Presidential Fitness Test',place:'rally',member:0,staff:1,
+     lead:'A gym teacher challenges the cabinet to pass its own fitness test. The VP asks if running for office counts.',
+     choices:[
+      ['Fund school equipment','Ask the coach what the kids actually need.',{cash:-2,service:3},'The gym gets mats. The cabinet requests softer ones.'],
+      ['Send the VP','Give your deputy the national broadcast.',{base:-1,approval:2},'The coach raises the stopwatch. Congress requests a closed session to discuss the time.'],
+      ['Run it yourself','Have the official clock start on the second lap.',{approval:3,trust:-1},'You set a record. The gym teacher files a personal best in paperwork.']],
+     source:'School timekeeper',proof:'The uncut video includes an entire lap missing from the official clock.',
+     link:[4,0,'Challenge the night shift','Use the staggered schedule to host a midnight relay.',{approval:2,service:1},'The nurses win by a mile. Your cabinet requests a recount in kilometers.']},
+    {title:'Operation Small Talk',place:'ferry',member:1,staff:1,
+     lead:'Two governments claim the same rock. Their ambassadors arrive with flags, maps and very wet shoes.',
+     choices:[
+      ['Offer joint research','Help both countries share a survey ship.',{cash:-1,trust:2},'At high tide the rock disappears. Both countries declare a naval victory.'],
+      ['Mediate at the ferry terminal','Share the spotlight with both delegations.',{trust:2,base:-1},'The treaty recognizes alternate Tuesdays and low tide.'],
+      ['Fly in for a summit','Remove the tide warning from the press kit.',{approval:3,cash:-1},'The podium floats away. Both nations claim it.']],
+     source:'Hydrographer',proof:'The deleted tide table put the podium under six feet of water at noon.',
+     link:[2,1,'Invite the rescue crew','Ask the crew that brought the CEO home to verify the maps.',{trust:3},'The crew certifies the rock as a seasonal submarine.']},
+    {title:'The Tip of the Union',place:'hearing',member:0,staff:8,
+     lead:'A passport kiosk suggests a 25% tip. The clerk says she has never seen a penny.',
+     choices:[
+      ['Pull the software','Process renewals by hand.',{trust:3,service:-2},'The contractor will remove tipping for a modest convenience fee.'],
+      ['Request a contract audit','Turn over the payment records.',{trust:2,approval:-1},'The auditor finds a surcharge for reading the surcharge.'],
+      ['Defend the staff on TV','Claim clerks receive every tip without checking.',{approval:3,trust:-2},'The vendor asks whether you want to round up for accountability.']],
+     source:'Passport cashier',proof:'The merchant statement routes every tip to the vendor. Staff receive zero.',
+     link:[7,0,'Borrow the school payment system','Use the equipment grant checkout with no tip prompt.',{service:2,trust:1},'Your passport arrives with a reminder to return your gym shorts.']}
+  ]
+  function fileBoard(s){
+    const log=s.dc?.files||[]
+    const open=!s.done&&!!s.dc?.race&&s.turn<=11&&log.at(-1)?.turn!==s.turn
+    const cases=files.map((f,i)=>{
+      const [from,option]=f.link
+      const linked=log.some(r=>r.i===from&&r.pick===option)
+      const member=districts[f.member][0],staff=s.team[f.staff]
+      const prior=log.filter(r=>r.member===member).at(-1)
+      const contact=staffNames[staff]||negotiators[staff][0]
+      const hint=linked?'Opened by '+files[from].title:log.some(r=>r.i===from)?'Alternate route closed this term. Required ' +files[from].choices[option][0] +'.':'Unlock via '+files[from].title+' · '+files[from].choices[option][0]
+      return {i,title:f.title,place:f.place,member,staff,contact,lead:f.lead,linked,hint,proof:f.proof,source:f.source,
+        memory:prior?member+' remembers “'+prior.decision+'”. '+(prior.pick===2?'The committee wants receipts.':'The office will take your call.'):'',
+        taken:log.some(r=>r.i===i)}
+    })
+    return {open,cases,log}
+  }
+  function fileOrders(s,add){
+    if(!s.dc.race)return
+    const log=s.dc.files||[]
+    const tip=log.find(r=>r.phase==='open')
+    if(tip){
+      for(const [id,title,note,effects,body] of [
+        ['protect','Protect the witness','Assist the inspector general. Shift staff off your pledge.',{progress:-3,trust:2},'The witness testifies privately. The committee gets the original records.'],
+        ['release','Publish redacted records','Shield the source. Take responsibility on camera.',{approval:-3,congress:2},'The committee posts the documents. The only name left on the memo is yours.'],
+        ['bury','Bury the complaint','Rally supporters. A second copy will cost 6 trust, 4 Congress and 2 campaign points.',{base:4},'The press office announces there is no file. The clerk asks which copy.']
+      ])add('disclosure',id+'File',title,note,effects,body,()=>{
+        tip.response=id;tip.phase='review'
+        if(s.turn===12)closeFile(s,tip,(office,title,fact)=>s.dc.feed.push({turn:s.turn,office,title,fact}))
+      })
+    }
+    if(log.at(-1)?.turn===s.turn||s.turn>11)return
+    for(const c of fileBoard(s).cases){
+      if(c.taken)continue
+      const f=files[c.i],rows=c.linked?[...f.choices,f.link.slice(2)]:f.choices
+      rows.forEach(([title,note,cost,punch],pick)=>{
+        const ally=pick===0||pick===3,staff=pick===1,mislead=pick===2
+        const effects={...cost}
+        if(ally||mislead)effects.congress=ally?1:-1
+        const district=f.member===s.fileVote.district&&!s.fileVote.finish
+        const tie=staff?(f.staff===1?'VP loyalty +1':f.staff===2?'Chief rapport +1':'Press office keeps the tape'):
+          (district?'District support '+(ally?'+1':'−1')+' · ':'')+(mislead?'Whistleblower next window':c.member+' backs you')
+        const quote='“'+title+'.”'
+        const body=c.contact+' sends your order to '+c.member+'. '+(mislead?'The '+f.source.toLowerCase()+' keeps a copy.':'Expect a reply next window.')
+        add('file'+c.i,'file'+c.i+'-'+pick,title,note+' '+tie,effects,body,()=>{
+          if(district&&!staff)s.fileVote.support+=ally?1:-1
+          if(staff&&f.staff===1)s.fileVote.vp++
+          if(staff&&f.staff===2)s.arc.chief++
+          const tape=c.i===1&&staff?s.history.filter(o=>o.scene==='pool'&&o.body.includes('You reply, “')).at(-1)?.body.split('You reply, “')[1].split('”')[0]:''
+          const reply=punch+(c.i===1&&staff?' '+(tape?'“'+tape+'”':'It is twelve seconds of you adjusting the microphone.'):'')
+          ;(s.dc.files??=[]).push({i:c.i,pick,turn:s.turn,member:c.member,contact:c.contact,decision:title,quote,reply,phase:'sent'})
+        })
+      })
+    }
+  }
+  function closeFile(s,r,report){
+    const buried=r.response==='bury'
+    const outcome=buried?'The duplicate reaches '+r.member+'. The cover-up becomes the headline. Trust −6 · Congress −4 · campaign −2.':
+      r.response==='protect'?'The inspector general verifies the records. The witness returns to work with protection.':
+      r.response==='release'?'The committee confirms the redacted account. The source stays anonymous.':
+      'The inspector general sends the evidence to the committee without White House help. Trust −2.'
+    if(buried){s.congress=clamp(s.congress-4);s.dc.race.points-=2}
+    if(buried||!r.response)s.trust=clamp(s.trust-(buried?6:2))
+    const broken=r.promised&&(buried||!r.response)
+    if(broken)s.dc.race.points-=2
+    r.outcome=outcome+(broken?' Tucker replays your promise. Campaign −2.':'');r.phase='closed'
+    report(r.member,files[r.i].title+' · Findings',r.outcome)
+  }
+  function fileNews(s,report){
+    for(const r of s.dc.files||[]){
+      const f=files[r.i]
+      if(r.phase==='review'||r.phase==='open'){closeFile(s,r,report);continue}
+      if(r.phase!=='sent'||r.turn+1!==s.turn)continue
+      r.phase='answered'
+      report(r.member,f.title,r.contact+' reports back. '+r.reply)
+      if(r.pick!==2)continue
+      r.phase='open'
+      r.channel=f.member===1?'Senate committee':'House committee'
+      r.spin='The Rabbit Hole asks “Whistleblowers forced into shock therapy?” Faux News calls it a chair malfunction.'
+      r.check='The clip shows a static spark from a vinyl chair. No evidence of forced treatment. The actual complaint concerns your order.'
+      const count=s.dc.files.filter(x=>x.channel).length
+      if(count%3===2){
+        r.spin='SeeNN reports the witness has vanished. Faux News says the witness never existed.'
+        r.check='Gloria finds the witness in the other hearing room. The committee moved without updating the sign.'
+      }else if(count%3===0){
+        r.spin='The Rabbit Hole reports a secret White House interrogation chamber. Faux News gives it five stars.'
+        r.check='Gloria checks the footage. It is the staff elevator. The doors open halfway through the interview.'
+      }
+      report('Gloria',f.source+' files a disclosure',r.spin+' '+r.check+' '+f.proof)
+    }
+  }
   function raceStart(s){
     const field=seats[0].filter(id=>id!==s.team[0])
     const rival=field[roll(s.seed,442)%field.length]
@@ -2561,6 +2749,8 @@ const Republic = (() => {
       const tape=s.history.filter(o=>o.scene==='pool'&&o.body.includes('You reply, “')).at(-1)
       r.clip=tape?.body.split('You reply, “')[1]?.split('”')[0]||''
       r.attack=r.clip?'“'+r.clip+'”':s.dc.caught?'The bus was on time. Was the rest of the government?':'Jo missed work while two agencies claimed perfect service.'
+      const leak=s.dc.files?.filter(x=>x.response==='bury').at(-1)
+      if(leak)r.attack+=' Your signed order reads '+leak.quote+' The committee has both copies.'
       post('Campaign',r.name+' buys prime time',r.attack+' The ad closes on your pledge at '+s.progress+'%.')
     }
     if(n===11)post('GNN','Debate night',r.name+' brought your record. An empty podium costs two campaign points.')
@@ -2640,6 +2830,7 @@ const Republic = (() => {
         report(j.person,j.title+' · Deadline missed',j.fact)
       }
     }
+    fileNews(s,report)
     raceNews(s,report)
     if(n===1)report('House','The missing minute','A House panel requests two timetables. Both directors insist their agency has never been late.')
     if(n===2){
@@ -2780,6 +2971,7 @@ const Republic = (() => {
       if(trip?.flight||s.history.some(r=>r.turn===s.turn&&['golf','ohio','summitVisit','gulf'].includes(r.id)))add('call','returnDC','Return to Washington','Cut the trip short to coordinate aid.',{progress:-4,service:4,trust:2},'You return early. Staff move resources from the project to civilian relief.',reply('returnDC'))
       add('call','localTeam','Leave it with local teams',c.covered?'Backup is ready.':'Short staffing costs services.',{service:c.covered?2:-3},c.covered?'The standby crew covers the call.':'Crews have to borrow equipment. Help arrives late.',reply('localTeam'))
     }
+    fileOrders(s,add)
     raceOrders(s,add)
     tradeOrders(s,add)
     bargaining(s,add)
@@ -2932,7 +3124,7 @@ const Republic = (() => {
     followUps(s,before,receipt)
     return receipt
   }
-  return {raceAlert,tradeView,pressChoices,advancePlan,civicOptions,poolQuestion,travelAlert,engagements,journeys,calendarEntry,calendarOptions,bills,financing,support,assignment,initiatives,dayPlan,modes,styles,incidents,start,scene,choose,votes,summary,exposure,seats,traits,validTeam,lineup,openingTeam,ballots,reputation,tally,pitches,mandates,districts,signatures,conditions,missions}
+  return {fileBoard,raceAlert,tradeView,pressChoices,advancePlan,civicOptions,poolQuestion,travelAlert,engagements,journeys,calendarEntry,calendarOptions,bills,financing,support,assignment,initiatives,dayPlan,modes,styles,incidents,start,scene,choose,votes,summary,exposure,seats,traits,validTeam,lineup,openingTeam,ballots,reputation,tally,pitches,mandates,districts,signatures,conditions,missions}
 })()
 ;
 // Original one-shot cues. Nothing opens the audio device before a user gesture.
@@ -4014,7 +4206,7 @@ function myDay(section='home'){
  if(section==='calendar')return daysAhead()
  if(section==='hill')return congressDesk(action,back)
  if(section==='break')return popup('Off schedule',locationArt('retreat','',true)+btn('Private retreats & early lid','flightDesk()','','data-early')+(plan.rows.filter(o=>breakIds.includes(o.id)).map(action).join('')||'<p>No more unscheduled stops.</p>')+back)
- if(section==='cabinet')return popup('Meet the cabinet',dealLink()+(s.dc&&!s.dc.bargain&&!s.proposal&&!s.law&&s.turn<=9?btn('Draft a bill for the cabinet',"myDay('hill')",'','data-cabinet-bill'):'')+'<small>Pick someone to hear their pitch. No appointment used.</small>'+R.initiatives.slice(1).map((_,n)=>meet(n+1)).join('')+back)
+ if(section==='cabinet')return popup('Meet the cabinet',fileLink()+dealLink()+(s.dc&&!s.dc.bargain&&!s.proposal&&!s.law&&s.turn<=9?btn('Draft a bill for the cabinet',"myDay('hill')",'','data-cabinet-bill'):'')+'<small>Pick someone to hear their pitch. No appointment used.</small>'+R.initiatives.slice(1).map((_,n)=>meet(n+1)).join('')+back)
  if(section==='road')return popup('Travel',locationArt('marine','',true)+btn('Marine One '+icon('right'),'flightDesk()','gold','data-marine')+publicNotice(s.turn)+tag('Other visits')+plan.rows.filter(o=>travelIds.includes(o.id)||['stump','listen'].includes(o.id)).map(action).join('')+back)
  const i=section,[name,pitch]=R.initiatives[i]
  const status=pilotStatus(s,i)
@@ -4033,7 +4225,7 @@ function dayPreview(id){
  const back=o.slot?String(o.slot):breakIds.includes(id)?"'break'":outingIds.includes(id)?"'road'":"'hill'"
  popup(o.title,(o.slot?tag(R.initiatives[o.slot][0]):'')+'<p>'+o.detail+'</p>'+panel(effects)+forecast+
    (o.disabled?'<p class="warn">'+o.disabled+'</p>':'<p>'+(plan.replace?'Uses this agenda appointment and ends the window.':'Uses your personal visit. The current briefing stays open.')+'</p>'+
-   (plan.replace?raceLink():'')+(plan.replace&&s.dc?.market?inquiryLink():'')+(plan.replace&&s.dc?.bargain?dealLink(true):'')+(plan.replace&&s.dc?.relief?reliefLink(true):'')+btn('Confirm · '+o.title,"commitDay('"+id+"',"+version+")",'gold','data-confirm-day'))+
+   (plan.replace?fileLink(true)+raceLink():'')+(plan.replace&&s.dc?.market?inquiryLink():'')+(plan.replace&&s.dc?.bargain?dealLink(true):'')+(plan.replace&&s.dc?.relief?reliefLink(true):'')+btn('Confirm · '+o.title,"commitDay('"+id+"',"+version+")",'gold','data-confirm-day'))+
    btn('Reconsider','myDay('+back+')','plain'))
 }
 function commitDay(id,n,source='day'){
@@ -4108,7 +4300,7 @@ function houseOptions(){
  const due=meeting&&!R.dayPlan(s).lock&&R.dayPlan(s).rows.find(o=>o.id===meeting)
  const message=s.history.at(-1)?.dispatch?s.history.at(-1):null
  return art('oval','Window '+s.turn+' · $'+s.cash+'B')+
- stateLine()+(s.dc?capitalLinks():'')+
+ stateLine()+(s.dc?capitalLinks():'')+fileLink()+
  (planned?btn('Today · '+planned[0],planned[1]==='press'?'pressPool()':"myDay('"+planned[1]+"')",'gold','data-due'):'')+
  (message&&!s.dc?dispatchesFor(message):'')+
  (s.base===undefined?'':btn('<b>Base '+s.base+'% · Approval '+s.approval+'%</b><small>'+(R.poolQuestion(s)?'Take a press question':'Review the press exchange')+'</small>','pressPool()','wide pollStrip','data-pool'))+
@@ -4179,7 +4371,7 @@ function reserveDay(n,id){
 function congressDesk(action,back){
  const p=s.proposal
  const options=R.dayPlan(s).rows
- const link=locationArt('capitol','',true)+dealLink()+dealRecord()+(s.dc?btn('Transit reporting · Congress',"capitalDesk()",'','data-transit'):'')
+ const link=locationArt('capitol','',true)+fileLink()+dealLink()+dealRecord()+(s.dc?btn('Transit reporting · Congress',"capitalDesk()",'','data-transit'):'')
  if(s.law)return popup('Signed law',link+tag('Enacted')+'<h3>'+R.bills[s.law-1][0]+'</h3><p>'+R.bills[s.law-1][1]+'</p><small>One signature bill per term.</small>'+back)
  if(p)return popup(R.bills[p.i][0],link+tag(R.financing[p.k])+
  '<p>'+({filed:'Next window, 55 support clears committee and both chambers. Current projection '+R.support(s,p.k)+'.',stalled:'Committee stalled. You can bargain for another vote or withdraw.',passed:'Both chambers have approved the bill. Your signature releases the funds.'})[p.stage]+'</p>'+
@@ -4200,7 +4392,8 @@ function pressPool(desk='bill'){
   '<small>Base measures enthusiasm among your original supporters. Every 5 points above or below 70 adds or costs one election point, up to 3.</small>')
  const choices=q?q.options.map(o=>btn('<span class="grow"><strong>'+o.title+'</strong><small>'+(o.quote?'“'+o.quote+'”':'No statement.')+'</small></span>',
   "commitDay('"+(desk==='bill'?'':desk+'-')+o.id+"',"+version+",'pool')",'order','data-tone="'+o.id+'"')).join(''):''
- popup(q?.location||'Press exchange',status+reporters+stockLink()+(q?tag(s.dc?q.name+' · '+q.outlet:'Bill · GNN')+'<p>“'+q.question+'”</p>'+(desk==='gloria'&&s.dc?.market?.case?.phase==='tip'&&s.dc.market.case.due===s.turn?'<small>Admitting the false report rules out suppressing the files.</small>':desk==='gloria'&&s.dc?.bargain?.phase==='inquiry'?'<small>A straight answer acknowledges the deal and rules out a denial.</small>':'')+
+ const witness=s.dc?.files?.some(o=>o.phase==='open')
+ popup(q?.location||'Press exchange',status+reporters+(witness?fileLink(true):'')+stockLink()+(q?tag(s.dc?q.name+' · '+q.outlet:'Bill · GNN')+'<p>“'+q.question+'”</p>'+(desk==='gloria'&&s.dc?.market?.case?.phase==='tip'&&s.dc.market.case.due===s.turn?'<small>Admitting the false report rules out suppressing the files.</small>':desk==='gloria'&&s.dc?.bargain?.phase==='inquiry'?'<small>A straight answer acknowledges the deal and rules out a denial.</small>':'')+
   '<small>One reply this window. No appointment used. '+(q.backfire?'Your supporters are losing patience with personal jabs.':'A jab may fire up loyalists and cost national approval.')+'</small>'+choices:
   r?'<p>'+r.body+'</p>'+pressAngles(r):'')+btn('White House','myDay()','plain'))
 }
@@ -4327,7 +4520,7 @@ function capitalDesk(focus=''){
  const press=R.poolQuestion(s)?btn('Take a question','pressPool()','','data-question'):''
  const latest=d.feed.filter(a=>a.turn===s.turn&&a.office!=='Secure line'&&!(job&&a.office===job.name)&&!(a.office==='County'&&s.turn===2)).map(a=>'<p><b>'+a.office+' · '+a.title+'</b><br>'+a.fact+'</p>').join('')
  const place=[2,4].includes(s.turn)?'court':[1,3,7,10].includes(s.turn)?'hearing':[5,8].includes(s.turn)?'capitol':s.turn===6?'health':s.turn===9?'bridge':'white'
- popup(top,dealLink()+(focus==='call'?duty+loans:loans+duty)+reliefRecord()+locationArt(place,'',true)+latest+press+issue+hillStatus()+clips+
+ popup(top,fileLink()+dealLink()+(focus==='call'?duty+loans:loans+duty)+reliefRecord()+locationArt(place,'',true)+latest+press+issue+hillStatus()+clips+
   '<details><summary>All dispatches · '+d.feed.length+'</summary>'+updates+'</details>'+btn('White House','myDay()','plain'))
 }
 function timeDesk(){
@@ -4344,7 +4537,7 @@ function timeDesk(){
  const list=plan.steps.map(o=>'<p><b>'+o.title+'</b><br><small>'+o.detail+(o.cost&&o.cost!=='No cash cost'?' · '+o.cost:'')+'</small></p>').join('')
  popup('Advance time',tag('Window '+s.turn+' · Staff plan')+
    (plan.removed?panel('Without a defense this plan ends in conviction and removal.'):'')+
-   (end?raceLink()+inquiryLink()+dealLink(true):'')+
+   (end?fileLink(true)+raceLink()+inquiryLink()+dealLink(true):'')+
    (end&&warning.length?panel(warning.join('<br>'))+btn('Review deadlines','capitalDesk()'):'')+
    (s.stage==='spill'&&!d.job?btn('Set a response budget','assignDesk()','','data-budget'):'')+
    (list?'<small>Confirm to authorize these actions together.</small>'+list:'')+
@@ -4373,11 +4566,13 @@ function showRecap(){
    rows.map(o=>'<details><summary>'+o.headline+'</summary><p>'+o.body+'</p></details>').join('')+
    (last.transfer!==undefined?'<p>'+s.dc.feed.find(a=>a.turn===3&&a.office==='GNN').fact+'</p>':'')+clip+
    (last.dispatch?dispatchesFor(last):'')+
-   raceLink()+inquiryLink()+dealLink()+reliefLink()+(s.dc.call&&!s.dc.call.answer?btn('Answer · '+s.dc.call.title,"capitalDesk('call')",'gold','data-secure'):'')+
+   fileLink(true)+raceLink()+inquiryLink()+dealLink()+reliefLink()+(s.dc.call&&!s.dc.call.answer?btn('Answer · '+s.dc.call.title,"capitalDesk('call')",'gold','data-secure'):'')+
    btn('Around Washington','capitalDesk()','','data-capital')+
    btn('White House','myDay()','','data-house-return')+btn('Briefing','dismiss()','plain'))
 }
 function civicPlace(r){
+ if(/^file[0-9]-/.test(r.id))return R.fileBoard(s).cases[Number(r.id[4])].place
+ if(r.id.endsWith('File'))return 'hearing'
  if(['inspect','publish','tease'].includes(r.id))return 'east'
  if(['fundPark','parkDeal'].includes(r.id))return 'park'
  if(['debateFacts','debateJoke','replyAd','vpStage','vpExit'].includes(r.id))return 'debate'
@@ -4474,6 +4669,52 @@ function stockDesk(){
 function afterStatement(){
  if(!pending)return
  pending=false;changes='';save();desk();marketDesk()
+}
+
+function fileLink(urgentOnly=false){
+ if(!s.dc?.race)return ''
+ const log=s.dc.files||[],urgent=log.some(r=>r.phase==='open')
+ const report=log.find(r=>r.turn===s.turn-1)
+ if(urgentOnly&&!urgent)return ''
+ const label=urgent?'Whistleblower · Respond now':report?'Hill files · '+report.member:s.turn>11||log.length===10?'Hill files · Read the record':'Hill files · '+(10-log.length)+' stories left'
+ return btn('<span class="grow"><b>'+label+'</b><small>'+(urgent?'Check the evidence · Silence costs 2 trust':'House, Senate & staff · Optional')+'</small></span>'+icon('right'),'fileDesk()',urgent?'wide red order':'wide order','data-files-desk')
+}
+function fileHistory(){
+ if(!s.dc?.files?.length)return ''
+ const {log,cases}=R.fileBoard(s)
+ return '<details><summary>Hill files · '+log.length+' decisions</summary>'+log.slice().reverse().map(r=>
+  '<p>'+tag('Window '+r.turn+' · '+r.member)+'<b>'+cases[r.i].title+'</b><br>'+r.contact+' · '+r.decision+'</p>'+
+  (r.phase==='sent'?'<small>Awaiting reply</small>':'<p>'+r.reply+'</p>')+
+  (r.channel?'<p>'+r.channel+' · '+cases[r.i].proof+'</p><small>'+(r.outcome||'Under review')+'</small>':'')).join('')+'</details>'
+}
+function fileDesk(){
+ const {open,log,cases}=R.fileBoard(s)
+ const tip=log.find(r=>r.phase==='open')
+ const last=log.filter(r=>r.turn===s.turn-1).at(-1)
+ const due=log.find(r=>r.turn===s.turn-2&&r.outcome)
+ const list=cases.filter(c=>!c.taken).sort((a,b)=>Number(b.linked)-Number(a.linked))
+ const back=btn('White House','myDay()','plain')
+ const record=tip?tag(tip.channel+' · '+tip.member)+'<h3>'+cases[tip.i].title+'</h3><p>'+tip.reply+'</p>'+
+   panel(tag('On air · Unverified')+tip.spin+'<p>'+tip.check+'</p>')+
+   tag('Evidence · '+cases[tip.i].source)+'<p>'+cases[tip.i].proof+'</p><small>Respond this window. Silence costs 2 trust. The inquiry continues either way.</small>'+
+   (tip.promised?tag('On tape · Silence or concealment costs 2 extra campaign points'):'')+
+   civicRows('disclosure')+(R.poolQuestion(s)?btn('Take Tucker’s question',"pressPool('tucker')",'','data-source-press'):''):
+   last?panel(tag(last.member+' · Reply')+last.reply+(last.phase==='review'?'<p>Response filed. Findings next window.</p>':'')):''
+ popup(tip?'Whistleblower':'Hill files',record+
+   (due?panel(tag(due.member+' · Findings')+due.outcome):'')+
+   (open&&list.length?'<small>Pick any story. One per window through window 11. Your appointments stay open.</small>':
+   '<small>'+(list.length?s.turn>11?'Hearings have ended.':'Order sent. Choose again next window.':'All ten files heard.')+'</small>')+
+   (open?list.map(c=>btn('<span class="grow">'+tag((c.linked?'New option · ':'')+c.member)+'<strong>'+c.title+'</strong></span>'+icon('right'),'fileDetail('+c.i+')','order','data-file="'+c.i+'"')).join(''):'')+
+   fileHistory()+back)
+}
+function fileDetail(i){
+ const {open,cases}=R.fileBoard(s),c=cases[i]
+ if(!open||!c||c.taken)return fileDesk()
+ popup('Hill files',locationArt(c.place,'',true)+tag(c.member)+'<h3>'+c.title+'</h3>'+
+   '<div class="row">'+portrait(c.staff)+'<div><b>'+c.contact+'</b><br>'+c.lead+'</div></div>'+
+   (c.memory?'<small>'+c.memory+'</small>':'')+(c.linked?tag(c.hint):'')+
+   civicRows('file'+i)+(c.linked?'':'<small>'+c.hint+'</small>')+
+   '<small>Orders over budget are hidden. Your decision goes on the record.</small>'+btn('All Hill files','fileDesk()','plain'))
 }
 ;
 // Fictional pre-election biographies. Only the candidate comparison screen uses them.
@@ -5152,10 +5393,10 @@ function proceed(plan=false){
 }
 function end(){
  collect();view='end';const v=R.summary(s)
- if(s.dc?.market?.case?.removed)return display(mast('End of term')+stack(locationArt('hearing')+'<h1>'+v.legacy+'</h1>'+raceRecord()+stockRecord()+tradeRecord()+dealRecord()+btn('Presidential library','library()')+btn('Try another cabinet','setup(true)','gold')+btn('Title screen','home()','plain')))
+ if(s.dc?.market?.case?.removed)return display(mast('End of term')+stack(locationArt('hearing')+'<h1>'+v.legacy+'</h1>'+fileHistory()+raceRecord()+stockRecord()+tradeRecord()+dealRecord()+btn('Presidential library','library()')+btn('Try another cabinet','setup(true)','gold')+btn('Title screen','home()','plain')))
  display(mast('Election night')+'<div class="splitview">'+stack(art(v.won?'election':'desk')+'<div class="returns"><div>'+tag('Election score')+'<b>'+v.score+' <small>/ '+(v.threshold||72)+' needed</small></b></div>'+meter(Math.min(100,100*v.score/(v.threshold||72)))+'</div>'+'<h1>'+(v.won?'Four more years!':'A peaceful transfer.')+'</h1><p>'+(s.mandate?v.body.replace(' The district remembers a broken promise.',''):v.body)+'</p>'+electionReport(s)+districtRecord(s)+tray()+scoreCard(s))+
  stack('<div class="paper stack">'+tag('The '+president(s).split(' ')[1]+' memoir')+'<h2>'+v.legacy+'</h2><p>'+goalNames[s.goal]+' · '+s.progress+'% delivered</p><p>'+s.plans+' initiatives, '+s.responses+' responses</p><small style="color:#533b2c">Term '+s.seed+' • '+s.history.length+' decisions</small></div>'+
- publicImage(s)+raceRecord()+stockRecord()+tradeRecord()+dealRecord()+reliefRecord()+historyNote()+(prior?panel(tag('Previous term • '+prior.seed)+'<p>'+prior.legacy+' · '+prior.score+' points</p>'):'')+
+ publicImage(s)+fileHistory()+raceRecord()+stockRecord()+tradeRecord()+dealRecord()+reliefRecord()+historyNote()+(prior?panel(tag('Previous term • '+prior.seed)+'<p>'+prior.legacy+' · '+prior.score+' points</p>'):'')+
  (s.arc?btn('Presidential library','library()')+btn('Next story • same team','nextStory()'):'')+
  btn('Try another cabinet','setup(true)','gold')+btn('Review the term','book()')+btn('Title screen','home()','plain'))+'</div>')
 }
