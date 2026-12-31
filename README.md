@@ -1,25 +1,27 @@
-[![Executive Disorder · The cabinet update](cabinet-update.jpg)](https://calke96861.github.io/Executive-Disorder-Releases/play.html)
+[![Executive Disorder · Everybody Wants Your Job](presidency.jpg)](https://calke96861.github.io/Executive-Disorder-Releases/play.html)
 
 # Executive Disorder
 
-You promised cheaper groceries. Your staff changed the price report. **The cashier kept the receipt.**
+Your rival wants your job. Your VP wants to hear the offer. **Who’s running the country?**
 
-**[Play the current browser edition](https://calke96861.github.io/Executive-Disorder-Releases/play.html)** · [Game page and video](https://calke96861.github.io/Executive-Disorder-Releases/#briefing) · [Download the offline HTML](https://github.com/calke96861/Executive-Disorder-Releases/releases/download/browser-cabinet-1/Executive-Disorder.html)
+**[Play the current browser edition](https://calke96861.github.io/Executive-Disorder-Releases/play.html)** · [Game page and video](https://calke96861.github.io/Executive-Disorder-Releases/#briefing) · [Download the offline HTML](https://github.com/calke96861/Executive-Disorder-Releases/releases/download/browser-presidency-1/Executive-Disorder.html)
 
-## The cabinet update
+## Everybody Wants Your Job
 
 Choose one of seven fictional presidents and appoint eight advisers from 24 candidates. Start in the White House. Set your own schedule, handle emergency calls or see how the press covers an early lid.
 
-<p align="center"><img width="30%" src="cabinet-deal.png" alt="Cabinet bargaining"> <img width="30%" src="economy.jpg" alt="Trade and prices"> <img width="30%" src="correspondent.jpg" alt="Gloria asks about the price report"></p>
+<p align="center"><img width="30%" src="WhiteHouse.png" alt="White House schedule"> <img width="30%" src="East.png" alt="East Wing files"> <img width="30%" src="Debate.png" alt="Debate night"></p>
 
-- **Cabinet Room** · Draft a signature bill. The vice president can secure support in return for a private favor.
-- **Economy & trade** · Set duties, negotiate or invest. Canada, Japan and Mexico remember past deals. Watch prices and jobs change next window.
-- **Investigations** · Alter the price report and Gloria follows the receipts. Suppressing records can cost you an attorney general, trigger impeachment and end in a Senate trial.
-- **Around Washington** · Help Jo make her connection, respond to returning residents and check what Congress and the Court have done.
+- **Campaign trail** · Meet voters, raise private funds and decide what to do when your rival approaches your VP. Your own remarks can become an attack ad.
+- **East Wing files** · Investigate a fictional alien bunker rumor. Check back next window for the contractor’s explanation.
+- **Governing** · Keep the parks open, get a law through local rollout and protect clinic deliveries during a freight dispute.
+- **Economy and trade** · Talk to the press about rates and watch the fictional Union 100 react. A jobs estimate can change when late payrolls arrive.
+
+Start a fresh term to play the campaign. Earlier saves keep their original rules.
 
 Reach 72 election points by the end of window 12 to win another term. Conviction ends a presidency early. Saves stay in this browser. Export your term before switching devices.
 
-[Watch the punctuality awards](https://calke96861.github.io/Executive-Disorder-Releases/transfer.mp4) · [Browse current screenshots](https://calke96861.github.io/Executive-Disorder-Releases/#briefing)
+[Watch Special delivery](https://calke96861.github.io/Executive-Disorder-Releases/arrow.mp4) · [Browse current screenshots](https://calke96861.github.io/Executive-Disorder-Releases/#briefing)
 
 ## Original mobile archive
 
