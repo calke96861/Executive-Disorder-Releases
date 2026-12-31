@@ -1,24 +1,29 @@
-<p align="center"><a href="https://calke96861.github.io/Executive-Disorder-Releases/"><img src="poster.jpg" width="100%" alt="Executive Disorder · Play the presidential satire"></a></p>
+[![Executive Disorder · The cabinet update](cabinet-update.jpg)](https://calke96861.github.io/Executive-Disorder-Releases/play.html)
 
 # Executive Disorder
 
-The strategic syrup reserve has burst. Canada is sending waffles. You have eight advisers and about thirty seconds before someone calls a press conference.
+You promised cheaper groceries. Your staff changed the price report. **The cashier kept the receipt.**
 
-**[Play now in your browser](https://calke96861.github.io/Executive-Disorder-Releases/play.html)** &nbsp; · &nbsp; [Visit the game page](https://calke96861.github.io/Executive-Disorder-Releases/) &nbsp; · &nbsp; [Release notes](https://github.com/calke96861/Executive-Disorder-Releases/releases/tag/v0.1.0)
+**[Play the current browser edition](https://calke96861.github.io/Executive-Disorder-Releases/play.html)** · [Game page and video](https://calke96861.github.io/Executive-Disorder-Releases/#briefing) · [Download the offline HTML](https://github.com/calke96861/Executive-Disorder-Releases/releases/download/browser-cabinet-1/Executive-Disorder.html)
 
-[![Download signed Android test APK](mobile-apk.svg)](https://github.com/calke96861/Executive-Disorder-Releases/releases/download/v0.1.0/Executive-Disorder-0.1.0.apk) [![Download unsigned iPhone IPA, signing required](mobile-ipa.svg)](https://github.com/calke96861/Executive-Disorder-Releases/releases/download/v0.1.0/Executive-Disorder-0.1.0-unsigned.ipa)
+## The cabinet update
 
-**iPhone players** can [play in Safari](https://calke96861.github.io/Executive-Disorder-Releases/play.html). The IPA needs signing and provisioning before installation. The signed APK is an Android 9+ test build. Both apps bundle the game for offline play. [Verify files](https://github.com/calke96861/Executive-Disorder-Releases/releases/download/v0.1.0/SHA256SUMS.txt)
+Choose one of seven fictional presidents and appoint eight advisers from 24 candidates. Start in the White House. Set your own schedule, handle emergency calls or see how the press covers an early lid.
 
-## Your first term
+<p align="center"><img width="30%" src="cabinet-deal.png" alt="Cabinet bargaining"> <img width="30%" src="economy.jpg" alt="Trade and prices"> <img width="30%" src="correspondent.jpg" alt="Gloria asks about the price report"></p>
 
-Pick one of seven fictional presidents. Appoint eight advisers from 24 candidates. Protect your agenda, handle emergencies and earn 72 election points by the end of window 12.
+- **Cabinet Room** · Draft a signature bill. The vice president can secure support in return for a private favor.
+- **Economy & trade** · Set duties, negotiate or invest. Canada, Japan and Mexico remember past deals. Watch prices and jobs change next window.
+- **Investigations** · Alter the price report and Gloria follows the receipts. Suppressing records can cost you an attorney general, trigger impeachment and end in a Senate trial.
+- **Around Washington** · Help Jo make her connection, respond to returning residents and check what Congress and the Court have done.
 
-<p align="center"><img width="30%" src="first-order.jpg" alt="Your opening order"> <img width="30%" src="mission.jpg" alt="Situation Room"> <img width="30%" src="congress.jpg" alt="Congressional negotiations"></p>
+Reach 72 election points by the end of window 12 to win another term. Conviction ends a presidency early. Saves stay in this browser. Export your term before switching devices.
 
-- **The deployment** · Authorize an airlift, escort a convoy or send a rescue team. Decide when to bring crews home before flood season.
-- **The district** · A lawmaker remembers what you promised on camera. Your vice president remembers who got the credit.
-- **The press** · Watch competing headlines, hear the witness and [meet the clerk](https://calke96861.github.io/Executive-Disorder-Releases/#briefing).
+[Watch the punctuality awards](https://calke96861.github.io/Executive-Disorder-Releases/transfer.mp4) · [Browse current screenshots](https://calke96861.github.io/Executive-Disorder-Releases/#briefing)
+
+## Original mobile archive
+
+The [Android APK and unsigned iPhone IPA](https://github.com/calke96861/Executive-Disorder-Releases/releases/tag/v0.1.0) contain the older 0.1.0 playtest. The IPA requires signing and provisioning. Play the browser edition for the latest features.
 
 ## The ballot
 
