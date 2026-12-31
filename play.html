@@ -598,6 +598,43 @@ button.scheduleBar{padding:7px 12px;text-align:left;line-height:1.25}
 .cabinetCameo{position:relative;isolation:isolate}
 .cabinetCameo>.row{position:absolute;bottom:2px;inset-inline:2px;padding:24px 10px 9px;background:linear-gradient(transparent,#061733ed 49%);border-radius:0 0 14px 14px;color:white}
 .cabinetCameo h3{font-size:19px}
+.sourceMark{display:flex;align-items:center;gap:9px;color:#ffda91;margin:0 0 6px}
+.sourceMark.air{color:#ffb6ac}
+.sourceMark.check{color:#a6f2d7;border-top:1px solid #fff3;margin-top:10px;padding-top:8px}
+.sourceMark .tag{color:inherit;letter-spacing:.09em;margin:0}
+.sourceMark svg{flex:none;width:31px;height:31px;padding:3px;background:linear-gradient(#ffffff12,#0004);border:1px solid currentColor;border-radius:8px;box-shadow:0 2px 4px #0005}
+.quickActions,.blocMap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.quickActions button{font-size:15px;justify-content:center;padding:9px 4px;line-height:1.15;min-height:46px}
+.blocMap{margin:10px 0}
+.blocMap button.bloc{display:grid;justify-items:center;align-content:center;padding:8px 3px;gap:1px;text-align:center;font-size:14px;line-height:1.25}
+.blocMap button.bloc.carried{background:linear-gradient(#fff1bc,#dca24f);color:#1e1920;text-shadow:none}
+.blocMap button.bloc.behind{background:repeating-linear-gradient(135deg,#182f4d 0 7px,#1e3859 7px 13px)}
+.blocMap button.bloc small{color:inherit;font-size:12px}
+.midge>div{display:flex;gap:10px;align-items:center}.midge svg{flex:none;width:70px;height:80px}
+@media(min-width:650px){.blocMap{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:370px){.quickActions button{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){
+ .midge[open] .tilt{transform-origin:44px 44px;animation:micTilt 2.6s ease-in-out}
+ .midge[open] .look{animation:micLook 2.6s ease-in-out}
+ .midge[open] .talk{transform-origin:44px 50px;animation:micTalk .33s ease-in-out 6}
+ @keyframes micTilt{18%,65%{transform:rotate(-13deg)}85%{transform:rotate(6deg)}}
+ @keyframes micLook{18%,48%{transform:translateX(4px)}70%,85%{transform:translateX(-4px)}}
+ @keyframes micTalk{50%{transform:scale(.8,2.45)}}
+}
+.chambers{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.chambers section{text-align:center;background:linear-gradient(160deg,#123253,#06152b);border:1px solid #907956;border-radius:12px;padding:9px 3px}
+.chambers svg{display:block;width:100%;height:auto;margin:5px 0}
+.chambers strong{color:var(--gold);display:block;font-size:18px}
+.chambers small{font-size:12px;line-height:1.3;display:block}
+@media(prefers-reduced-motion:no-preference){
+ .chambers svg{animation:tallyIn .5s ease-out}
+ @keyframes tallyIn{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+}
+.chambers svg{stroke:none}
+.chirp,.caller{padding:12px;border-radius:12px;border:1px solid #e6c67c66;background:linear-gradient(145deg,#183759,#0d213a)}
+.chirp{border-left:4px solid #fdd58c}
+.chirp p,.caller p{margin:.4em 0}
+.caller svg.founder{height:52px;width:52px;fill:#111a28;stroke:none;border-radius:50%;box-shadow:0 0 0 1px #ffdb8c}
 </style>
 </head><body>
 <main id="game" tabindex="-1"></main>
@@ -650,7 +687,7 @@ const Republic = (() => {
     {trust:3,approval:-2},{approval:3,service:-2},{approval:4,trust:-3},
     {approval:9,congress:-6}
   ]
-  function start({seed=1776,vp=6,treasury=18,goal='health',team,automatic=false,mode,politics=false,mandate=false,coalition=false,travelRisk=false,living=false,race=false}={}) {
+  function start({seed=1776,vp=6,treasury=18,goal='health',team,automatic=false,mode,politics=false,mandate=false,coalition=false,travelRisk=false,living=false,race=false,union=false}={}) {
     if(team!==undefined&&!validTeam(team))throw Error('Invalid administration')
     const s={turn:1,seed:Number(seed)>>>0,vp:[6,7,8].includes(vp)?vp:6,treasury:[18,19,20].includes(treasury)?treasury:18,
       goal:Object.keys(goals).includes(goal)?goal:'health',cash:60,reserve:75,approval:62,service:60,trust:56,congress:53,
@@ -674,6 +711,10 @@ const Republic = (() => {
     if(living===true&&s.travelRisk){
       s.dc={senateNeed:56+roll(s.seed,359)%11,houseNeed:52+roll(s.seed,363)%12,feed:[],house:'Oversight hearing',senate:'Awaiting House bill'}
       if(race===true)s.dc.race=raceStart(s)
+      if(union===true&&s.dc.race){
+        s.dc.union=newUnion(s.seed)
+        s.dc.stocks={value:1000,calls:[],ticks:[1000],closes:[]}
+      }
       washington(s)
     }
     return s
@@ -724,7 +765,7 @@ const Republic = (() => {
       (s.service>=70?'Public services emerged stronger.':s.service<50?'Families are still missing basic services.':'Essential services held, with gaps.')+
       (s.broken?' The district remembers a broken promise.':'')+(s.owed?' The next budget inherits $'+s.owed+'B in costs.':'')+
       (!s.bridge?' Medicine still takes the long route.':'')
-    return {won:score>=72,legacy,body,score,threshold:72}
+    return {won:s.dc?.union?returns(s).won:score>=72,legacy,body,score,threshold:72}
   }
   function book(s,name) {
     s.obligation=name
@@ -1143,7 +1184,9 @@ const Republic = (() => {
       const away=m.command==='deploy',shared=m.command==='mediate'
       if(away){
         add('recall','Bring the unit home','Restore readiness. Local crews take over.',{trust:5,approval:-3,service:4},'The last crew returns','The host government assumes responsibility. Crews return in time for flood duty.','The welcome banner arrives on the next flight.','White House leaves early, says souvenir vendor')
-        add('extension','Seek a limited extension','Ask Congress for funding and authorization. The unit misses flood duty.',{approval:8,service:-6,congress:-5},'Congress backs one final rotation','The mission continues with a deadline. County crews cover the gap at home.','The mission’s end date now has a deputy.','Local crews ask for their own relief mission')
+        if(s.dc?.union&&s.congress+2*s.dc.union.members[1].bond+(s.dc.union.count?.upper?5:s.dc.union.count?.tied?0:-5)<55)
+          add('deniedExtension','Press for an extension','Sen. Pike lacks the votes. Approval −3. The unit comes home.',{approval:-3,service:2},'Congress rejects the extension','Pike reads the flood forecast into the record. Your unit returns home.','The motion to extend the meeting passes unanimously.','Senate sends troops home')
+        else add('extension','Seek a limited extension','Ask Congress for funding and authorization. The unit misses flood duty.',{approval:8,service:-6,congress:-5},'Congress backs one final rotation','The mission continues with a deadline. County crews cover the gap at home.','The mission’s end date now has a deputy.','Local crews ask for their own relief mission')
       }else{
         add('homeGuard','Stage crews for the flood','Use the available unit at home. Keep the original overseas plan.',{service:8,trust:shared?4:-4},'Crews report for flood duty',shared?'Partners finish the evacuation. Families thank both teams.':'Families still want an explanation for the delay.','The dry run gets rained out.','Washington finds the weather on a map')
         add('lateFlight','Send a relief flight now','Support the final leg abroad. Lose local backup.',{trust:9,service:-5,approval:4},'A final flight clears the backlog','The host accepts the flight. Local responders stay on overtime.','The flight is early by government standards.','Last plane arrives first in press photos')
@@ -1586,13 +1629,13 @@ const Republic = (() => {
         const bloc=s.approval>=65?5:-4
         const fallout=(s.foreign==='victory'?4:0)+(s.adResponse==='defendAd'?4:0)
         const stain=(s.denial?10:0)+fallout
-        option('correct','Put records on air',s.denial?'Correct your denial before the vote.':'Give the public the complete procurement file.',{trust:s.denial?3:6,congress:bloc,approval:s.denial?-5:2},
+        option('correct','Put records on air',s.denial?'Correct your denial before the next hearing.':'Give the public the complete procurement file.',{trust:s.denial?3:6,congress:bloc,approval:s.denial?-5:2},
           'The dates go on air',s.denial?'You withdraw the denial. Voters hear the original quote before the correction.':'The contract predates the rupture. Voters get a clean timeline.',
           'The network discovers that a timeline fits on one screen.',finish,{outlet:'SeeNN'})
         option('stump','Rally your strongest district','Lean on the crowd. Any recorded denial will run in full.',{approval:7,trust:-3-stain,congress:bloc+2-(s.denial?5:0)},
           'The crowd gets its encore',s.denial?'Your denial plays beside the signature on the purchase order.':'The district sends an extra organizer to the capitol.',
           'Beau starts a slow clap and quietly takes a head count.',finish,{outlet:'Faux News'})
-        return screen('After the midterms',(s.foreign==='victory'?'Ottawa corrects your announcement on air. ':'')+(s.adResponse==='defendAd'?'The committee screens both cuts. ':'')+(fallout?'A rally now costs '+fallout+' extra trust. ':'')+(s.denial?'Kit Quill has your recorded denial and the signed fork order. ':'The committee has released the dates. ')+(bloc>0?'Your poll lead attracts sponsors.':'Below 65 approval, sponsors are backing away.'),'press')
+        return screen('After the midterms',(s.dc?.union?.count?s.dc.union.count.title+' · '+s.dc.union.count.house+' House and '+s.dc.union.count.senate+' Senate allies. ':'')+(s.foreign==='victory'?'Ottawa corrects your announcement on air. ':'')+(s.adResponse==='defendAd'?'The committee screens both cuts. ':'')+(fallout?'A rally now costs '+fallout+' extra trust. ':'')+(s.denial?'Kit Quill has your recorded denial and the signed fork order. ':'The committee has released the dates. ')+(bloc>0?'Your poll lead attracts sponsors.':'Below 65 approval, sponsors are backing away.'),'press')
       }
       case 'warning':
         option('drain','Reinforce the levee','Spend eligible reserves. Protect the next agenda slot and gain an extra one.',{reserve:-20,service:4},
@@ -1612,7 +1655,7 @@ const Republic = (() => {
           'A fishmonger offers to guard the harbor.',finish)
         return screen('Another crest approaches',s.ready?'The team you trained in the first window is standing by.':'The gauge is climbing. Preparation now can free both appointments next window.','flood')
       case 'flood':
-        if(['homeGuard','recall','handover'].includes(s.fileVote?.exit)){
+        if(['homeGuard','recall','handover','deniedExtension'].includes(s.fileVote?.exit)){
           option('airRescue','Request military flood support','Your available unit can assist local responders. '+(s.ready?'Send supplies upriver.':'Keep both schools and shelters open.'),{cash:-4,service:9,trust:3},
           'The unit answers a second call','The crews kept available after '+missions[s.fileVote.mission][0]+' deliver generators and medicine.',
           'The mayor requests one helicopter for the next budget meeting.',s.ready?protect:()=>{spend(s,'response');s.stage='recovery'})
@@ -1779,7 +1822,7 @@ const Republic = (() => {
         option('rally','Take the campaign stage','The VP gathers supporters for one last rally.',{approval:s.vp===6?10:s.vp===8?8:6,congress:s.vp===7?7:0,trust:-3},
           'The last rally','The campaign closes with a crowded platform. The count begins.',
           'The VP checks the dimensions of the podium.',advance)
-        return show('Election night',s.mandate?'72 wins. Check your projected score before spending your last appointment.':'A score of 72 wins. Service below 50 costs four points. A broken hearing promise costs three. Your legacy also depends on the promise to '+deliver+'.','election')
+        return show('Election night',s.dc?.union?'270 electoral votes win. Check the regional map before spending your last appointment.':s.mandate?'72 wins. Check your projected score before spending your last appointment.':'A score of 72 wins. Service below 50 costs four points. A broken hearing promise costs three. Your legacy also depends on the promise to '+deliver+'.','election')
     }
   }
   function personalize(s,text){
@@ -1825,7 +1868,7 @@ const Republic = (() => {
   const financing=['Federal grants','State match']
   function support(s,k){
     // Congressional support is an index, not a vote count.
-    return s.congress+(k?8:0)+(s.lobby?10:0)+(s.proposal?.boost||0)
+    return s.congress+(s.dc?.union?.count?.bill||0)+(s.dc?.union?s.dc.union.members.reduce((sum,m)=>sum+Math.max(-3,Math.min(3,m.bond)),0):0)+(k?8:0)+(s.lobby?10:0)+(s.proposal?.boost||0)
   }
   function assignment(s){
     if(!s.fileVote||s.done)return null
@@ -1893,7 +1936,7 @@ const Republic = (() => {
     const sensitive=!!(incident||emergency)
     const prev=s.history.filter(r=>r.scene==='pool').at(-1)
     const repeat=(prev?.tone||prev?.id)==='snub'
-    const location=s.dc?.call?.answer==='returnDC'?'White House press room':itinerary?.lid?'Written question after the lid':itinerary?.flight?'Traveling press pool':'White House press room'
+    const location=s.dc?.call?.answer==='returnDC'?'White House press room':itinerary?.lid&&!itinerary.reopened?'Written question after the lid':itinerary?.flight?'Traveling press pool':'White House press room'
     const question=incident?'You had time for that trip. Who was handling the emergency?':emergency?
       emergency+' What are you doing about it?':[
       'What should a hospital driver do if the route closes again?',
@@ -1945,6 +1988,7 @@ const Republic = (() => {
       ['rates','Demand a rate cut','I sent the Fed a very clear arrow. It points down.','The Fed votes independently. A hold or hike can reverse the rally.',22,{base:2}],
       ['accord','Promise a deal','We have a handshake with '+country+'. We’re down to which hand.','Negotiate a trade pact this window.',24,{congress:-2}]
     ].map(([id,title,quote,note,move,effects])=>{
+      if(s.dc.union&&id==='accord')note+=' Boasting before a deal may harden their terms.'
       const prior=s.dc.stocks?.calls.filter(c=>c.id===id).length||0
       const points=move>0&&prior?Math.round(move/2):move
       if(e.pending&&((id==='boom'&&e.pending.jobs-e.jobs<2)||(id==='tariff'&&e.pending.id!=='borderDuty')||(id==='accord'&&e.pending.id!=='tradePact')))note='Bluff · Your filed order conflicts with this statement.'
@@ -1969,8 +2013,8 @@ const Republic = (() => {
     const jobs=p?p.jobs-e.jobs:0,prices=p?p.basket-e.basket:0
     const policy=jobs*5-prices*4
     const exposure=e.case?.phase==='tip'&&e.case.due===s.turn
-    const live=call.turn===s.turn-1
-    if(!live&&!p&&!exposure)return
+    const live=call?.turn===s.turn-1
+    if(!live&&!p&&!exposure&&(!s.dc.union||s.turn===1))return
     let swing=policy-(exposure?24:0),trust=0,reason=''
     // Simplified independent committee. Presidential remarks never enter its vote.
     const basket=p?.basket??e.basket,employment=p?.jobs??e.jobs
@@ -1987,6 +2031,21 @@ const Republic = (() => {
         call.id==='tariff'?(kept?'Duties take effect. Importers brace for retaliation.':'No duties. Importers rally on your reversal.'):
         kept?'Negotiators deliver the agreement.':'No agreement. The handshake was with your own trade minister.'
       swing+=call.id==='tariff'?(kept?-11:35):kept?5:-(call.live-call.from)-34
+    }
+    if(s.dc.union){
+      const labor=roll(s.seed,902+s.turn)%5-2
+      const supply=roll(s.seed,926+s.turn)%3-1
+      const tech=s.dc.union.threads.find(t=>t.turn===s.turn-1&&t.answer==='partner')
+      if(tech){
+        const firm=s.dc.union.tech[tech.f]
+        const move=firm.bond>=2?-11:8
+        reason+=' '+firm.company+(move>0?' rallies on the partnership.':' falls on scrutiny of repeat deals.')
+        swing+=move
+      }
+      const shock=s.dc.race.closed?-12:s.dc.race.strike==='active'?-9:0
+      const scandal=s.dc.files?.some(r=>r.turn===s.turn-2&&r.response==='bury')?-14:0
+      swing+=labor*4-supply*3+shock+scandal
+      reason+=(reason?' ':'')+'Hiring sentiment '+(labor?signed(labor):'flat')+' · supply costs '+(supply?signed(supply):'flat')+'.'+(shock?' Disruption slows orders.':'')+(scandal?' Concealment spooks investors.':'')
     }
     if(!reason)reason='Traders weigh jobs and prices.'
     if(exposure)reason+=' Gloria’s price investigation shakes investors.'
@@ -2039,6 +2098,10 @@ const Republic = (() => {
       question='How much public money do you still have to spend?'
       answer='We have $'+s.cash+'B in free funds. The emergency reserve is separate.'
     }
+    if(s.dc.union?.count&&s.turn===7&&desk==='tucker'){
+      question='Your coalition has '+s.dc.union.count.house+' House seats. What did voters just tell you?'
+      answer=s.dc.union.count.lower?'We have the floor. We still have to deliver.':'They want oversight. I ordered a second visitor chair.'
+    }
     if(desk==='tucker'&&s.turn===2)question='Taxpayers paid for these schedules. Will they see the numbers before the Court rules?'
     if(desk==='gloria'&&s.turn===2)question='Jo needs a ride to work. Can the public see her route data before the Court rules?'
     const last=s.history.filter(r=>r.scene==='pool'&&r.reporter===name).at(-1)
@@ -2058,6 +2121,11 @@ const Republic = (() => {
       question='My receipt says $'+probe.actual+'. Who ordered the $'+(probe.actual-8)+' price report?'
       answer='I ordered it. The cashier got the number right.'
       q.backfire=true
+    }
+    const previous=d.union?.threads.find(t=>t.turn===s.turn-1)
+    if(previous?.answer==='quip'&&desk==='tucker'&&s.turn>2&&s.turn!==7){
+      question='You posted '+previous.quote+' Does '+d.union.gov[previous.g].name+' get an apology?'
+      answer='The joke was mine. The state still deserves an answer.'
     }
     const witness=desk==='tucker'&&d.files?.find(r=>r.phase==='open')
     if(witness){
@@ -2125,7 +2193,7 @@ const Republic = (() => {
     return r
   }
   function calendarOptions(s){
-    if(!s.fileVote||s.done||calendarEntry(s))return []
+    if(!s.fileVote||s.done||calendarEntry(s)||onStage(s))return []
     const used=s.history.some(r=>r.turn===s.turn&&r.scene==='day')
     const repeated=s.history.filter(r=>r.lid).length
     const options=[]
@@ -2139,6 +2207,7 @@ const Republic = (() => {
       const flight=['camp','home','retreat','bay'].includes(key)
       const modes=key==='attend'?['keep']:['bay','boat','center'].includes(key)?['update']:['update','cancel','lid']
       for(const mode of modes){
+        if(mode==='update'&&!['boat','center','bay'].includes(key)&&s.dc?.union&&(s.dc.race.talent==='defected'||s.history.some(row=>row.turn===s.turn&&row.id==='tourVP')))continue
         const lid=mode==='lid'
         const effects={...base}
         if(impact)effects.base=-2
@@ -2257,6 +2326,10 @@ const Republic = (() => {
     const busy=['boat-update','center-update'].includes(calendarEntry(s)?.id)||s.history.some(r=>r.scene==='day'&&r.turn===s.turn)
     const lock=s.done||!s.fileVote?'Unavailable':!replace&&busy?'Your visit is booked. Check back next window.':''
     function add(id,title,detail,effects,headline,body,quip,disabled='',slot=0){
+      if(s.dc?.union&&['stump','listen','ohio','gulf','summitVisit','golf','interview'].includes(id)){
+        if(onStage(s)||calendarEntry(s))disabled='Your featured day is booked. Try another window.'
+        else detail+=' Replaces today’s public appearance. Local rapport −1 and margin −2 in the host region.'
+      }
       const timing=tripImpact(s,id)
       if(timing){
         effects={...effects,base:-2,approval:(effects.approval||0)-timing.cost}
@@ -2402,17 +2475,23 @@ const Republic = (() => {
   const justice=['Vera Statute','Lionel Finch','Ana Veto']
   function tradeView(s){
     const e=s.dc?.market||{basket:100,jobs:100,ties:[0,0,0],log:[]}
-    const k=(s.turn-1)%3
+    const k=s.dc?.union?.partner??(s.turn-1)%3
     const [country,goods,capital]=partners[k]
     const heat=e.ties[k]
     const probe=e.case
-    const house=Math.max(0,Math.min(435,Math.round(230+(50-s.congress)*1.6+(50-s.trust)*.8)))
-    const senate=Math.max(0,Math.min(100,Math.round(65+(50-s.congress)*.32+(50-s.trust)*.3)))
+    const count=s.dc?.union?.count
+    const house=Math.max(0,Math.min(435,Math.round(230+(count?(count.lower?-12:12):0)+(50-s.congress)*1.6+(50-s.trust)*.8)))
+    const senate=Math.max(0,Math.min(100,Math.round(65+(count&&!count.tied?(count.upper?-3:3):0)+(50-s.congress)*.32+(50-s.trust)*.3)))
     return {e,k,country,goods,capital,heat,probe,house,senate}
   }
   function tradeOrders(s,add){
     const {e,k,country,goods,capital,heat,probe,house,senate}=tradeView(s)
     const d=s.dc
+    if(d.union&&!e.pending&&s.turn<12&&d.union.chose!==s.turn&&d.stocks.calls.at(-1)?.turn!==s.turn){
+      partners.forEach(([name],i)=>{
+        if(k!==i)add('partners','envoy'+i,'Call '+name,envoys[i][0]+' wants to '+envoys[i][1]+'. One delegation per window.',{},envoys[i][0]+' takes the call. “'+envoys[i][2]+'”',()=>{d.union.partner=i;d.union.chose=s.turn})
+      })
+    }
     if(!e.pending&&s.turn<12){
       const order=(id,title,note,effects,prices,jobs,tension,body)=>{
         const basket=Math.max(85,Math.min(140,e.basket+prices)),work=Math.max(80,Math.min(120,e.jobs+jobs))
@@ -2425,7 +2504,13 @@ const Republic = (() => {
       }
       order('borderDuty','Back duties on '+goods,'After a trade office finding, collect duties. '+capital+' will retaliate.',{cash:3,base:2},3+Math.max(0,heat),heat>0?-2:1,1,
         capital+' taxes American exports. '+(heat>0?'Exporters cut shifts.':'Domestic suppliers add a shift.'))
-      order('tradePact','Negotiate with '+country,heat>0?'Ease retaliation with joint inspections.':'Settle the dispute with faster inspections.',{congress:-2,base:-1},-2,heat<0?2:1,-1,
+      const boast=d.stocks?.calls.at(-1)
+      const stance=roll(s.seed,960+3*s.turn+k)+heat*25-(s.trust-50)/2+(d.union&&boast?.turn===s.turn&&boast.id==='accord'?12:0)
+      if(d.union&&stance>=72){
+        order('declinedPact','Press a rejected offer',envoys[k][0]+' refuses. You can still insist on a public vote.',{base:2,trust:-2},1,-1,1,envoys[k][0]+' walks out. “'+envoys[k][2]+'”')
+      }else if(d.union&&stance>=38){
+        order('tradePact','Accept a counteroffer',envoys[k][0]+' wants joint inspections and $2B for upgrades.',{cash:-2,base:-1},-1,2,-1,envoys[k][0]+' signs after securing inspection funds. “'+envoys[k][2]+'”')
+      }else order('tradePact','Negotiate with '+country,heat>0?'Ease retaliation with joint inspections.':'Settle the dispute with faster inspections.',{congress:-2,base:-1},-2,heat<0?2:1,-1,
         capital+' accepts a common inspection form. Both sides insist on printing it first.')
       order('retool','Fund domestic suppliers','Pay for equipment. Leave relations unchanged.',{cash:-4},-1,3,0,'A factory reopens. The ribbon was imported under an emergency waiver.')
     }
@@ -2630,22 +2715,43 @@ const Republic = (() => {
     for(const c of fileBoard(s).cases){
       if(c.taken)continue
       const f=files[c.i],rows=c.linked?[...f.choices,f.link.slice(2)]:f.choices
-      rows.forEach(([title,note,cost,punch],pick)=>{
+      const sequence=rows.map((_,i)=>i)
+      if(s.dc.union){
+        const offset=roll(s.seed,1200+c.i)%3
+        sequence.splice(0,3,offset,(offset+1)%3,(offset+2)%3)
+      }
+      sequence.forEach(pick=>{
+        let [title,note,cost,punch]=rows[pick]
         const ally=pick===0||pick===3,staff=pick===1,mislead=pick===2
+        const u=s.dc.union
+        const tv=u&&mislead&&[3,5,7,8,9].includes(c.i)
+        if(tv&&onStage(s))return
         const effects={...cost}
+        if(tv){
+          note+=' '+publicConflict(s)+'.'+(!calendarEntry(s)||calendarEntry(s).lid?' Host rapport −1 and local margin −2.':'')
+          if(calendarEntry(s)?.lid)effects.trust=(effects.trust||0)-4
+        }
+        const review=u&&staff&&roll(s.seed,1030+c.i)<32
+        const delay=u&&mislead&&s.turn<=10&&roll(s.seed,1010+c.i)<45?2:1
+        const intercepted=u&&mislead&&s.turn<11&&u.members[f.member].bond>0&&roll(s.seed,1000+c.i)<45
         if(ally||mislead)effects.congress=ally?1:-1
         const district=f.member===s.fileVote.district&&!s.fileVote.finish
         const tie=staff?(f.staff===1?'VP loyalty +1':f.staff===2?'Chief rapport +1':'Press office keeps the tape'):
-          (district?'District support '+(ally?'+1':'−1')+' · ':'')+(mislead?'Whistleblower next window':c.member+' backs you')
+          (district?'District support '+(ally?'+1':'−1')+' · ':'')+(mislead?(u?'Disclosure risk':'Whistleblower next window'):c.member+' backs you')
         const quote='“'+title+'.”'
         const body=c.contact+' sends your order to '+c.member+'. '+(mislead?'The '+f.source.toLowerCase()+' keeps a copy.':'Expect a reply next window.')
-        add('file'+c.i,'file'+c.i+'-'+pick,title,note+' '+tie,effects,body,()=>{
+        add('file'+c.i,'file'+c.i+'-'+pick,title,note+' '+tie+(review?' A records check may follow.':''),effects,body,()=>{
+          if(u){
+            const member=u.members[f.member]
+            if(!staff)member.bond+=ally?1:-1
+            if(tv)appearance(s,title)
+          }
           if(district&&!staff)s.fileVote.support+=ally?1:-1
           if(staff&&f.staff===1)s.fileVote.vp++
           if(staff&&f.staff===2)s.arc.chief++
           const tape=c.i===1&&staff?s.history.filter(o=>o.scene==='pool'&&o.body.includes('You reply, “')).at(-1)?.body.split('You reply, “')[1].split('”')[0]:''
           const reply=punch+(c.i===1&&staff?' '+(tape?'“'+tape+'”':'It is twelve seconds of you adjusting the microphone.'):'')
-          ;(s.dc.files??=[]).push({i:c.i,pick,turn:s.turn,member:c.member,contact:c.contact,decision:title,quote,reply,phase:'sent'})
+          ;(s.dc.files??=[]).push({i:c.i,pick,turn:s.turn,member:c.member,contact:c.contact,decision:title,quote,reply,phase:'sent',...(u?{disclose:s.turn+delay,review,intercepted}: {})})
         })
       })
     }
@@ -2660,6 +2766,11 @@ const Republic = (() => {
     if(buried||!r.response)s.trust=clamp(s.trust-(buried?6:2))
     const broken=r.promised&&(buried||!r.response)
     if(broken)s.dc.race.points-=2
+    if(s.dc.union){
+      const member=s.dc.union.members[files[r.i].member]
+      member.bond+=buried?-2:r.response?1:-1
+      shiftRegion(s,member.home,buried?-4:r.response?2:-1,'Witness · '+files[r.i].source)
+    }
     r.outcome=outcome+(broken?' Tucker replays your promise. Campaign −2.':'');r.phase='closed'
     report(r.member,files[r.i].title+' · Findings',r.outcome)
   }
@@ -2667,10 +2778,23 @@ const Republic = (() => {
     for(const r of s.dc.files||[]){
       const f=files[r.i]
       if(r.phase==='review'||r.phase==='open'){closeFile(s,r,report);continue}
-      if(r.phase!=='sent'||r.turn+1!==s.turn)continue
+      if(r.phase==='waiting'&&r.disclose===s.turn)r.phase='sent'
+      if(r.phase!=='sent'||(r.turn+1!==s.turn&&r.disclose!==s.turn))continue
       r.phase='answered'
-      report(r.member,f.title,r.contact+' reports back. '+r.reply)
+      if(r.turn+1===s.turn)report(r.member,f.title,r.contact+' reports back. '+r.reply)
+      if(r.review)report('Gloria','Records check · '+f.title,'Staff turned over the supporting records. No discrepancy found. The corrections desk retracts its lunch break.')
+      if(r.pick===2&&r.disclose>s.turn){r.phase='waiting';continue}
+      if(s.dc.union&&r.pick===2&&s.dc.files.some(x=>x.phase==='open')){
+        if(s.turn<12){r.phase='waiting';r.disclose=s.turn+1}
+        else{r.phase='closed';r.outcome='The inspector general delivered a second file directly to Congress.';report(r.member,f.title,r.outcome+' '+f.proof)}
+        continue
+      }
       if(r.pick!==2)continue
+      if(r.intercepted){
+        r.phase='closed';r.outcome=r.member+' spots the discrepancy before broadcast and gets a correction on the record. The favor costs one rapport and 2 approval.'
+        s.dc.union.members[f.member].bond--;s.approval=clamp(s.approval-2)
+        report(r.member,'Quiet correction',f.proof+' '+r.outcome);continue
+      }
       r.phase='open'
       r.channel=f.member===1?'Senate committee':'House committee'
       r.spin='The Rabbit Hole asks “Whistleblowers forced into shock therapy?” Faux News calls it a chair malfunction.'
@@ -2683,8 +2807,339 @@ const Republic = (() => {
         r.spin='The Rabbit Hole reports a secret White House interrogation chamber. Faux News gives it five stars.'
         r.check='Gloria checks the footage. It is the staff elevator. The doors open halfway through the interview.'
       }
+      if(s.dc.union){
+        r.heard=s.turn
+        const gags=['The clerk faxes page one. The machine prints “Welcome back, Mr. President.”','The bot asks if Congress wants to regenerate its answer.','The flight controller asks to skip the opening statement in five seconds.','The school cook serves the committee a photograph of breakfast.','Fourteen employees stand up to demonstrate their seating plan.','The dispatcher plays forty minutes of horns. The chair recognizes the gentleman from the Buick.','Pike plays the submarine’s $12 pledge. “Was that a contribution or a distress signal?”','The coach runs the missing lap during your opening statement.','A damp flag floats past the hearing room window.','The cashier turns the terminal around. “It’s going to ask you a question.”']
+        r.punch=gags[r.i]
+        if(count>1){
+          r.spin=r.member+' opens the hearing. '+r.punch
+          r.check='Gloria confirms the document with the '+f.source.toLowerCase()+'.'
+        }
+        if(roll(s.seed,1080+r.i)<50)r.channel='Inspector general → '+r.channel
+      }
       report('Gloria',f.source+' files a disclosure',r.spin+' '+r.check+' '+f.proof)
     }
+  }
+  // The regional campaign is opt-in at creation. Older histories retain their original score.
+  const blocs=[
+    ['Northwest',72,'service',-13],['Rockies',46,'trust',7],['Great Lakes',84,'congress',0],['Northeast',70,'trust',-3],
+    ['Pacific',70,'approval',-6],['Southwest',60,'service',3],['Plains',72,'congress',13],['Southeast',64,'approval',1]
+  ]
+  const politicians=[
+    ['Rep. Dot Bell','Keep a rural clinic open','Win the health committee chair',7,'I brought a nurse. You brought a photographer. Let’s see who can take a pulse.'],
+    ['Sen. Vic Pike','Save the midnight ferry','Lead the Senate caucus',3,'My constituents can swim. They would rather commute.'],
+    ['Rep. Lou Finch','Protect paid apprenticeships','Launch a statewide campaign',2,'I promised jobs. Please stop sending me ribbon cutters.']
+  ]
+  const envoys=[
+    ['Premier Bea Lacroix','protect lumber jobs','The friendship tree arrived with a customs invoice.'],
+    ['Prime Minister Hana Mori','secure parts deliveries','Your delivery guarantee arrived eleven days late.'],
+    ['President Luz Vega','speed up produce checks','Our tomatoes have seen more of your border than your senators.']
+  ]
+  // A fictional coalition projection. Apportionment within the eight blocs
+  // is game data. 33 allies and 33 opponents hold seats outside this cycle.
+  function midterms(s){
+    const u=s.dc?.union
+    if(!u)return null
+    if(u.count)return u.count
+    const parts=returns(s).regions.map(({name,swing},i)=>{
+      const seats=[52,38,65,59,56,47,60,58][i],classSize=[4,5,4,4,3,5,5,4][i]
+      const ground=u.field.filter(o=>o.region===i)
+      const local=swing+u.members.filter(m=>m.home===i).reduce((v,m)=>v+m.bond,0)
+      const houseMood=(s.approval-65)*.30+(s.service-66)*.22+(s.progress-45)*.1
+      const senateMood=(s.trust-55)*.55+(s.congress-52)*.35+(s.base-70)*.12
+      const houseShare=clamp(47+houseMood+local+roll(s.seed,1440+i)%13-6)
+      const house=Math.min(seats,Math.round(seats*houseShare/100)+ground.filter(o=>o.kind==='house').length*3)
+      const senateShare=clamp(55+senateMood+local+roll(s.seed,1480+i)%25-12)
+      const senate=Math.min(classSize,Math.round(classSize*senateShare/100)+ground.filter(o=>o.kind==='senate').length)
+      return {name,seats,classSize,house,senate,local}
+    })
+    const house=parts.reduce((v,b)=>v+b.house,0),senate=parts.reduce((v,b)=>v+b.senate,33)
+    const lower=house>=218,upper=senate>50,tied=senate===50
+    const bill=(lower?3:-3)+(tied?0:upper?3:-3)
+    const title=tied?'Senate split 50–50':lower&&upper?'Allies carry both chambers':!lower&&!upper?'Opposition takes Congress':'Divided Congress'
+    const line=lower?'The Speaker sends a legislative calendar.':'The Speaker sends a subpoena. It doubles as a save-the-date.'
+    const fact='House '+house+' · Senate '+senate+'. '+line+' '+(tied?'The VP checks the mileage to the Capitol.':upper?'Pike takes your call on the first ring.':'Pike adds you to the waiting list for your own meeting.')+' Bill support '+(bill?signed(bill):'unchanged')+'.'
+    return {house,senate,lower,upper,tied,bill,title,fact,parts}
+  }
+  function electionOrders(s,add){
+    const u=s.dc.union,n=s.turn,r=s.dc.race
+    if(!u)return
+    if(n<=6&&!u.field.some(o=>o.turn===n)&&r.funds){
+      for(const kind of ['house','senate']){
+        const region=u.target,place=blocs[region][0]
+        const house=kind==='house'
+        const part=midterms(s).parts[region]
+        if(house?part.house===part.seats:part.senate===part.classSize)continue
+        add('mid','back'+kind,house?'Organize House districts':'Sponsor a Senate ad',
+          place+' · One credit. '+(house?'Up to 3 extra House allies.':'Up to 1 extra senator.')+' One push per window.',{},
+          house?'Volunteers knock on doors in '+place+'. One door knocks back. It belongs to a rival canvasser.':'Your ad airs in '+place+'. The candidate thanks you for paying and crops you out.',()=>{
+            r.funds--;u.field.push({turn:n,kind,region})
+          })
+      }
+    }
+    if(n===7&&u.count&&!u.response){
+      const ally=u.count.lower
+      const action=(id,title,note,cost,body)=>add('mid',id,title,note,cost,body,()=>{
+        u.response=id
+        const row={turn:n,office:'House',title,fact:body}
+        u.news.push(row);s.dc.feed.push(row)
+      })
+      if(ally){
+        action('floorTime','Use your floor time','Bring your agenda forward.',{progress:6,congress:-3},'Your bill gets the morning slot. The Speaker takes credit for inventing mornings.')
+        action('shareFloor','Give the minority a hearing','Build support across the aisle.',{congress:4,base:-2},'Both leaders agree that you should leave the room more often.')
+      }else{
+        action('showLog','Send the scheduling records','Cooperate with the oversight request.',{trust:4,base:-3},'The chair reads your diary aloud. A witness confirms that “lunch” meant lunch.')
+        action('contestScope','Negotiate a narrower request','Keep private entries out of the public packet.',{congress:-3,base:3},'The chair agrees to redact your sandwich. The mustard stays on the record.')
+      }
+    }
+  }
+  const founders=[
+    ['Jett Fizz','Chirper','a permanent seat at the press briefing','I support free speech. Premium speech loads first.','His apology gets a billion views. Nine accounts were people.'],
+    ['Blaise Quill','Probably AI','a pilot contract for his briefing bot','Our hallucinations have a lower carbon footprint than your lies.','The bot issues a denial, a confession and a coupon for both.'],
+    ['Dash Orbit','SkyRent','exclusive rights to beam the event from space','Coverage is universal except indoors, outdoors and during weather.','The satellite cuts to a loading wheel. The crowd stands for the national buffering symbol.']
+  ]
+  const governors=[
+    ['Fern Moss','Oregon','wildfire crews','I requested two tankers. One was a commemorative mug.','takes credit for the rain'],
+    ['Cliff Peak','Colorado','snowplows','We cleared our half of the pass. Kindly identify your half.','holds a press conference inside a snowbank'],
+    ['Pat Rivet','Michigan','factory shifts','I kept the plant open. Washington kept the gift shop.','puts a campaign sticker on every hard hat'],
+    ['Dottie Toll','New York','late trains','I have three minutes before my train. That gives us an hour.','opens a fast lane for TV crews'],
+    ['Opal Glint','California','port inspectors','I sent you a bipartisan letter. It has both of my signatures.','releases a director’s cut of the ribbon cutting'],
+    ['Dusty Mesa','Arizona','water pumps','Send water. The delegation you sent drank ours.','names a water tower after the drought committee'],
+    ['Barb Acres','Iowa','farm relief','I can get you a standing ovation. You have to get out of the tractor.','swears in a scarecrow as acting agriculture secretary'],
+    ['Skip Palms','Florida','storm shelters','Our emergency hotline has a hold song. It just went platinum.','poses with a generator while it powers the cameras']
+  ]
+  const chirperPosts=[
+    ['Please stay away','A House candidate posts a private message. “We need the President’s full support from at least 500 miles away.”','I endorse this candidate’s excellent judgment.','The candidate runs your endorsement as proof of independence.','Ask the candidate what the district needs.'],
+    ['Four seconds of a debate','A Senate hopeful says “close every school” in a viral clip. The missing ending is “with a gas leak.”','I watched the whole thing. All four seconds.','The full video climbs to second place behind a dog watching the clip.','Release the uncut debate.'],
+    ['Congratulations, disaster zone','An old campaign post saying “What a beautiful day to be outside!” is queued during a storm warning.','Weather is a matter of personal responsibility.','The weather service adds a new category. Presidential.','Cancel it and share the local warning.'],
+    ['The completely organic town hall','All 600 undecided voters ask the same question, including the typo.','I stand with the hardworking people of Untied States.','The bot farm asks whether it qualifies for agricultural relief.','Publish the attendance logs.'],
+    ['The October subscription','A candidate’s old podcast surfaces hours before the last debate. Playback costs $8. The transcript costs an apology.','Our opponents are afraid of my premium content.','The opposition buys a family plan and adds your VP.','Release the whole episode for free.'],
+    ['Election eve · the wrong account','Your scheduler posts “Can we mute the governor until tomorrow?” from the official account.','That was meant for all eight governors.','Eight governors go live simultaneously. The network invents the octobox.','Apologize and publish the local plan.'],
+    ['The morning after','Candidates who won thank themselves. Candidates who lost tag you.','I personally campaigned for everyone who won.','A winner produces a restraining order against your campaign bus.','Give the local volunteers credit.'],
+    ['The very real blue ribbon','The platform verifies three separate governors of the same state. One is a vending machine.','Finally, a governor who gives change.','The machine raises prices and immediately qualifies for reelection.','Verify the state office directly.'],
+    ['The handshake heard around the world','A foreign delegation posts a photo of your handshake labeled “Before the translation arrived.”','That was our opening handshake. We have better ones.','The translator requests hazard pay in two languages.','Post the joint transcript.'],
+    ['A launch window opens','A founder offers to beam your flood briefing onto the moon. The river is on Earth.','We will reach every American who looks up.','The moon is visible. The evacuation route is not.','Post the county map instead.'],
+    ['Last debate · open microphone','Your opponent’s microphone catches “I hope they don’t bring up the thing.” Nobody knows which thing.','I have been warning you about the thing for years.','The thing polls six points ahead of both candidates.','Run the full exchange.']
+  ]
+  const campaignLeaks=[
+    ['The unofficial official endorsement','A candidate removes your name from every sign. The campaign forgot the matching hats.','I endorse the hat.','The hat leads the candidate by six points among voters with heads.','Clarify that the endorsement is local.'],
+    ['A debate with a paid upgrade','Viewers must subscribe to hear a Senate candidate finish the word “tax”.','I too would like to unsubscribe from taxes.','The clip becomes a campaign pledge in four states.','Share the public debate transcript.'],
+    ['The automated victory lap','Your team queued “We did it!” for the exact minute the county’s emergency sirens are tested.','To be clear, we meant the sirens.','The county tests its mute button on you.','Pause the queue and post the test schedule.'],
+    ['The endorsements are coming from inside the house','Twelve influencers read the same spontaneous endorsement. One reads “insert small town here.”','I have always loved Insert Small Town Here.','The chamber of commerce orders a new welcome sign.','Publish the sponsor list.'],
+    ['The surprise nobody ordered','A House hopeful livestreams a private debate rehearsal. The stand-in opponent gets more donations.','I would like to endorse the understudy.','The rehearsal gets booked for a second season.','Release the candidate’s actual platform.']
+  ]
+  function openFeed(s,post){
+    const u=s.dc.union,n=s.turn
+    if(u.thread){
+      const t=u.thread,g=u.gov[t.g],f=u.tech[t.f]
+      const old=t.answer
+      const response=old==='partner'?founders[t.f][4]+(f.bond>=2?' The House asks why the same company keeps winning. Trust −2.':''):
+        old==='state'?g.name+' '+governors[t.g][4]+'. '+(g.bond>1?'Your name finally makes the banner.':'Your name is on the back.'):
+        old==='quip'?t.joke:old==='staff'?t.staff+' publishes the receipts. The correction attracts six likes, including two from the office printer.':
+        g.name+' fills the silence and '+governors[t.g][4]+'.'
+      if(old==='partner'&&f.bond>=2){
+        s.trust=clamp(s.trust-2)
+        const member=u.members[t.f]
+        member.bond--
+        post(member.name,'The founder gets a hearing',f.name+' brought a slide deck. '+member.name+' brought the invoices. Rapport −1.')
+      }
+      if(old==='quip')s.dc.race.socialClip=t.quote
+      t.reply=response
+      post('Chirper',t.headline,response)
+      delete u.thread
+    }
+    if(n===12)return
+    const g=n<=8?(u.rotation+n-1)%8:(u.rotation+n-9)%8
+    const f=(u.rotation+n-1)%3
+    const [headline,story,quip,joke,correction]=n<=5&&roll(s.seed,1550+n)<50?campaignLeaks[n-1]:chirperPosts[n-1]
+    const t={turn:n,g,f,headline,story,quip,joke,correction,staff:staffNames[s.team[8]]}
+    u.thread=t;u.threads.push(t)
+    if(n===6||n===7||n===11)post('Chirper',headline,story)
+  }
+  function socialOrders(s,add){
+    const u=s.dc.union,t=u?.thread
+    if(!t||t.answer)return
+    const g=u.gov[t.g],f=u.tech[t.f],area=blocs[t.g][0],info=governors[t.g]
+    const {correction}=t
+    function answer(id,title,quote,effects,delta,gov,tech,note){
+      const text=quote+' '+note+' '+area+' '+signed(delta)+'.'
+      add('social','chirp'+id,title,text,effects,quote+' '+note,()=>{
+        t.answer=id;t.quote=quote;t.staff=staffNames[s.team[8]]
+        g.bond+=gov;f.bond+=tech
+        t.reach=(1+roll(s.seed,1690+t.turn)+(id==='quip'?270:id==='partner'?180:0))*1000
+        shiftRegion(s,t.g,delta,t.headline)
+        s.dc.feed.push({turn:s.turn,office:'Chirper',title:t.headline,fact:quote+' · '+t.reach.toLocaleString('en-US')+' views. '+note})
+      })
+    }
+    answer('state','Back the governor','Release aid for '+info[2]+'.',{cash:-2,service:2},g.bond>0?4:3,1,-1,'The governor gets the cameras.')
+    answer('partner','Back '+f.company,'Give '+f.name+' '+founders[t.f][2]+'.',{approval:2,trust:-1},-1,-1,1,'The governor objects.'+(f.bond>0?' Repeat deal risks oversight.':''))
+    answer('quip','Post it yourself','“'+t.quip+'”',{base:4,trust:-2},g.bond<0?-4:-2,-1,0,'Your rival can replay this.')
+    answer('staff','Send '+staffNames[s.team[8]],correction,{trust:2,base:-2},1,0,0,'Staff share the source.')
+  }
+  function foreignScene(s,k){
+    const last=s.dc.market?.ties[k]||0
+    const warning=s.dc.stocks?.calls.at(-1)
+    const boast=warning?.turn===s.turn&&warning.id==='accord'
+    const bits=[
+      ['Bea unveils a ceremonial stump. “Apologize to the tree. It was a very good listener.”','Bea puts the stump in your chair. “It has been more flexible on lumber.”','Bea sends a maple sapling. The customs form lists it as next of kin.'],
+      ['Hana starts a stopwatch when you say “very soon.”','Hana’s clock now counts missed deadlines in geological eras.','Hana arrives six minutes early to thank you for being on time.'],
+      ['Luz brings a tomato with a passport. It has more entry stamps than your ambassador.','Luz’s tomatoes are picketing the inspection desk. Several have become salsa.','Luz toasts the reopened crossing with a glass of expedited tomato juice.']
+    ]
+    return (boast?'“Congratulations on the agreement. Would you mind sending us a copy?” ': '')+bits[k][last>0?1:last<0?2:0]
+  }
+  function newUnion(seed){
+    return {threads:[],rotation:roll(seed,1688)%8,
+      gov:governors.map(([name,state,need,line])=>({name:'Gov. '+name,state,need,line,bond:0})),
+      tech:founders.map(([name,company,ask,line])=>({name,company,ask,line,bond:0})),
+      field:[],members:politicians.map(([name,want,aim,home,line])=>({name,want,aim,home,line,bond:0,favors:0})),shifts:[],news:[],target:2}
+  }
+  function shiftRegion(s,index,amount,why){
+    s.dc.union.shifts.push({turn:s.turn,index,amount,why})
+  }
+  function returns(s){
+    const u=s.dc?.union
+    if(!u)return null
+    const national=tally(s).score
+    const influence=Math.max(-9,Math.min(9,Math.round((national-65)*0.45)))
+    const regions=blocs.map(([name,votes,metric,lean],i)=>{
+      const base=lean+roll(s.seed,810+i)%5-2
+      const local=Math.max(-5,Math.min(5,Math.round((s[metric]-65)/5)))
+      const events=u.shifts.filter(o=>o.index===i)
+      const swing=events.reduce((v,o)=>v+o.amount,0)
+      const margin=influence+local+swing-base
+      return {name,votes,metric,local,base,events,swing,margin,won:margin>=0}
+    })
+    const votes=regions.reduce((n,b)=>n+(b.won?b.votes:0),0)
+    return {regions,national,influence,votes,won:votes>=270}
+  }
+  function unionNews(s,report){
+    const u=s.dc.union,n=s.turn
+    if(!u||s.done)return
+    function post(office,title,fact){
+      u.news.push({turn:n,office,title,fact});report(office,title,fact)
+    }
+    openFeed(s,post)
+    if(n===6)post('GNN','Last call for the midterms','Use campaign credits before advancing. The presidential race continues regardless of the result.')
+    if(n===7)post('GNN',u.count.title,u.count.fact)
+    if(n===8&&!u.response){
+      if(!u.count.lower)s.trust=clamp(s.trust-3)
+      post('House',u.count.lower?'The slot went to another bill':'Records overdue',u.count.lower?'The Speaker scheduled a commemorative post office instead.':'The chair holds up an empty binder. Trust −3.')
+    }
+    if(u.request&&u.request.due<n){
+      const a=u.request,m=u.members[a.member]
+      if(!a.answer){
+        m.bond--;shiftRegion(s,m.home,-2,m.name+' turned to the challenger')
+        post(m.name,'Someone else picked up',s.dc.race.name+' offered a microphone. '+m.name+' offers a district tour. '+blocs[m.home][0]+' −2.')
+      }else if(a.answer==='pledge'){
+        const kept=s.service>=a.target
+        m.bond+=kept?2:-2
+        if(kept)m.favors++
+        shiftRegion(s,m.home,kept?4:-4,m.name+(kept?' credited your delivery':' aired the missed target'))
+        post(m.name,kept?'A public endorsement':'The empty podium tour',m.want+' · Services '+s.service+' of '+a.target+'. '+(kept?'You bank a favor.':'The member reads your promise into the record. Slowly.'))
+      }
+      if(m.bond>=2&&!m.promoted){
+        m.promoted=true
+        s.congress=clamp(s.congress+2)
+        post(m.name,'The promotion',m.aim+' · achieved. Your ally brings two more supporters. Congress +2.')
+      }else if(m.bond<=-2&&!m.rebel){
+        m.rebel=true
+        s.congress=clamp(s.congress-3)
+        post(m.name,'Floor revolt',m.name+' brings a rival slate to the floor. Congress −3.')
+      }
+      delete u.request
+    }
+    if([1,4,7,10].includes(n)){
+      const member=(Math.floor(n/3)+s.fileVote.district)%3,m=u.members[member]
+      u.request={member,due:n,target:Math.min(95,s.service+3)}
+      post(m.name,m.want,'“'+m.line+'” Answer this window or your rival gets the district tour.')
+    }
+    if([3,6,9,11].includes(n)){
+      const closest=returns(s).regions.map((b,i)=>({...b,i})).sort((a,b)=>Math.abs(a.margin)-Math.abs(b.margin))[0]
+      shiftRegion(s,closest.i,-3,s.dc.race.name+' held a rally')
+      post('Campaign',s.dc.race.name+' visits '+closest.name,'Your rival targets the closest race. Local margin −3.')
+    }
+    if(n===3)shiftRegion(s,3,s.dc.connection||s.history.some(r=>r.turn===2&&r.id==='boat-update')?3:-3,'Jo’s connection')
+    if(n===5){
+      const publicRecord=s.dc.kept||s.dc.late
+      post('Transit board','Court review complete',publicRecord?'The board releases the service logs. The word “punctual” disappears from both signs.':'The board releases the logs after review. The empty bus won employee of the month.')
+      shiftRegion(s,3,publicRecord?2:-1,'Transit records review')
+    }
+    if(n===10&&s.fileVote.exit)shiftRegion(s,7,['extension','lateFlight'].includes(s.fileVote.exit)?-3:3,'Flood readiness')
+    if(n===12){
+      u.gov.forEach((g,i)=>{
+        if(g.bond)shiftRegion(s,i,Math.sign(g.bond)*2,g.name+(g.bond>0?' mobilized supporters':' endorsed your opponent'))
+      })
+    }
+    if(n===12&&u.members.some(m=>m.bond!==0))for(const m of u.members){
+      if(!m.bond)continue
+      const delta=Math.max(-4,Math.min(4,m.bond))
+      shiftRegion(s,m.home,delta,m.name+' · local turnout')
+      post(m.name,delta>0?'Get out the vote':'A very public snub',blocs[m.home][0]+' '+signed(delta)+' after a term of favors and grudges.')
+    }
+  }
+  function onStage(s){
+    return s.dc?.union?.appearance?.turn===s.turn
+  }
+  function publicConflict(s){
+    const trip=calendarEntry(s)
+    return trip?.lid?'Break the early lid':trip?'Change today’s itinerary':'Cancel “'+engagements[s.turn-1]+'”'
+  }
+  function appearance(s,title){
+    const u=s.dc.union,trip=calendarEntry(s),m=u.members[(s.turn-1)%3]
+    u.appearance={turn:s.turn,title}
+    const line=(trip?.lid?'Lid lifted · ':'Updated · ')+title
+    if(trip){
+      trip.guidance+=' → '+line
+      trip.actual+=' → '+title
+      if(trip.lid)trip.reopened=true
+    }
+    const fact=trip?.lid?'“No more appearances.” '+staffNames[s.team[8]]+' turns the sign around. “More appearances.”':m.name+' has already given your seat to the county treasurer.'
+    if(!trip||trip.lid){
+      m.bond--;shiftRegion(s,m.home,-2,'Schedule change · '+title)
+    }
+    const story={turn:s.turn,office:'GNN',title:line,fact}
+    s.dc.feed.push(story);u.news.push(story)
+    return fact
+  }
+  function unionOrders(s,add){
+    const u=s.dc.union
+    if(!u)return
+    const a=u.request,n=s.turn,r=s.dc.race
+    if(a&&!a.answer){
+      const m=u.members[a.member],area=blocs[m.home][0]
+      const reply=(id,title,note,effects,body,change)=>add('members',id,title,note,effects,body,()=>{
+        a.answer=id;change()
+        const row={turn:n,office:m.name,title,fact:body}
+        u.news.push(row);s.dc.feed.push(row)
+      })
+      reply('backMember','Fund the district plan',area+' +3. Bank a favor.',{cash:-3,service:2},m.name+' gets the project. The plaque lists you under “Other”.',()=>{
+        m.bond++;m.favors++;shiftRegion(s,m.home,3,m.want)
+      })
+      reply('pledge','Promise better service','Reach '+a.target+' services by next window for a favor and +4 locally. Miss and lose 4.',{approval:1},m.name+' saves your pledge as a ringtone.',()=>{})
+      reply('declineMember','Decline on the record','Lose rapport but deny your rival the tour.',{trust:1,congress:-1},m.name+' sends back the commemorative shovel. It arrives blade first.',()=>m.bond--)
+    }
+    if(u.called!==n)u.members.forEach((m,i)=>{
+      if(m.favors&&m.bond>0)add('members','favor'+i,'Call in '+m.name+'’s favor','Spend one favor and one rapport for a public whip effort.',{congress:5,base:-1},m.name+' brings two skeptics and a spreadsheet of who owes whom.',()=>{m.favors--;m.bond--;u.called=n})
+    })
+    if(!onStage(s)&&n<=10&&r.stop!==n){
+      const region=blocs[u.target][0],trip=calendarEntry(s)
+      const cost=trip?.lid?4:2
+      const warning=publicConflict(s)+'. '+(!trip||trip.lid?u.members[(n-1)%3].name+' loses rapport. Home region −2. ':'')
+      if(r.funds)add('race','tourRegion','Visit '+region,warning+'Spend one credit. Regional margin +5.',{trust:-cost},'Local TV airs the change. The mayor requests a calendar with an undo button.',()=>{
+        appearance(s,'Rally in '+region);r.funds--;r.stop=n;shiftRegion(s,u.target,5,'Your campaign visit')
+      })
+      add('race','raiseFunds','Host a donor dinner',warning+'Gain two campaign credits.',{trust:-cost-1},'The seating chart is now the most valuable document in Washington.',()=>{
+        appearance(s,'Donor dinner');r.funds+=2;r.stop=n
+      })
+    }
+    if(n<=10&&r.stop!==n&&r.funds&&r.talent!=='defected'&&calendarEntry(s)?.id?.endsWith('-update')!==true){
+      add('race','tourVP','Send the VP to '+blocs[u.target][0],'Keep your plans. Spend one credit. Regional margin +3. The VP gets the spotlight.',{approval:-1},negotiators[s.vp][0]+' thanks you for the opportunity. The banner already has the top of your name folded over.',()=>{
+        r.stop=n;r.funds--;s.fileVote.vp++;shiftRegion(s,u.target,3,'VP visit')
+      })
+    }
+    if(n<=10&&r.stop!==n&&u.targeted!==n)blocs.forEach(([name],i)=>{
+      if(u.target!==i)add('target','target'+i,name,'Choose one destination this window.',{},'Your advance team books '+name+'.',()=>{u.target=i;u.targeted=n})
+    })
   }
   function raceStart(s){
     const field=seats[0].filter(id=>id!==s.team[0])
@@ -2700,7 +3155,7 @@ const Republic = (() => {
     if(r.strike==='active')return 'Supply disruption · Services −3 if ignored'
     if(r.talent==='offer')return 'VP approached · Rival could gain 2 points'
     if(s.turn===11&&!r.debate)return 'Final debate · Empty podium costs 2 points'
-    if(r.lawDue===s.turn)return 'Governor waiting · Local rollout at risk'
+    if(r.lawDue===s.turn&&!r.rollout)return 'Governor waiting · Local rollout at risk'
     return ''
   }
   function raceNews(s,report){
@@ -2749,11 +3204,12 @@ const Republic = (() => {
       const tape=s.history.filter(o=>o.scene==='pool'&&o.body.includes('You reply, “')).at(-1)
       r.clip=tape?.body.split('You reply, “')[1]?.split('”')[0]||''
       r.attack=r.clip?'“'+r.clip+'”':s.dc.caught?'The bus was on time. Was the rest of the government?':'Jo missed work while two agencies claimed perfect service.'
+      if(r.socialClip)r.attack+=' Chirper saved this one. '+r.socialClip
       const leak=s.dc.files?.filter(x=>x.response==='bury').at(-1)
       if(leak)r.attack+=' Your signed order reads '+leak.quote+' The committee has both copies.'
       post('Campaign',r.name+' buys prime time',r.attack+' The ad closes on your pledge at '+s.progress+'%.')
     }
-    if(n===11)post('GNN','Debate night',r.name+' brought your record. An empty podium costs two campaign points.')
+    if(n===11)post('GNN','Debate night',r.name+' brought your record. An empty podium costs two campaign points.'+(r.socialClip?' The moderator reads your post. '+r.socialClip:''))
     if(n===12&&!r.debate){r.points-=2;post('GNN','The podium concedes','The moderator gave your empty chair equal time. Campaign −2.')}
     if(r.revise===n){
       r.revision=roll(s.seed,479)%2?1:-1
@@ -2798,7 +3254,7 @@ const Republic = (() => {
       choice('vpStage','Share the ticket','Give the VP the keynote.',{approval:-2,trust:2},'The VP declines your rival’s invitation and accepts equal billing in a slightly smaller font.',()=>{r.talent='loyal';s.fileVote.vp++})
       choice('vpExit','Let the VP campaign against you','Claim the spotlight. Lose 1 campaign point.',{base:4},'Your VP endorses the opposition. The motorcade splits at a traffic light.',()=>{r.talent='defected';r.points--})
     }
-    if(n<=10&&r.stop!==n){
+    if(!s.dc.union&&n<=10&&r.stop!==n){
       choice('donorNight','Host a fundraiser','Gain two campaign credits. Public trust takes a hit. One campaign stop per window.',{trust:-3},'Donors pay for dinner. The federal budget stays separate.',()=>{r.stop=n;r.funds+=2})
       if(r.funds)choice('countyTour','Meet voters','Spend one campaign credit and gain one campaign point. One stop this window.',{progress:-2},s.dc.stocks?.closes.length?'Rita brings her retirement cake. “Third party this year. The office wants its cake money back.”':'Voters get the microphone. Your staff discover the mute button is on the wrong end.',()=>{r.stop=n;r.funds--;r.points++})
     }
@@ -2817,6 +3273,7 @@ const Republic = (() => {
       s.base=clamp(s.base-(safe?0:2))
       report('Dispatch',d.call.title,safe?'The standby team covered the call.':'Local crews worked short-handed. Services −4, base −2.')
     }
+    if(d.union&&n>1)delete d.union.partner
     closeStocks(s,report)
     if(d.market)tradeNews(s,report)
     bargainNews(s,report)
@@ -2832,6 +3289,7 @@ const Republic = (() => {
     }
     fileNews(s,report)
     raceNews(s,report)
+    unionNews(s,report)
     if(n===1)report('House','The missing minute','A House panel requests two timetables. Both directors insist their agency has never been late.')
     if(n===2){
       report('Supreme Court','Commuters v. Transit Board','The justices hear a challenge to withheld transit records. “Counsel, where was the passenger?” Counsel requests a recess to locate her.')
@@ -2972,6 +3430,9 @@ const Republic = (() => {
       add('call','localTeam','Leave it with local teams',c.covered?'Backup is ready.':'Short staffing costs services.',{service:c.covered?2:-3},c.covered?'The standby crew covers the call.':'Crews have to borrow equipment. Help arrives late.',reply('localTeam'))
     }
     fileOrders(s,add)
+    socialOrders(s,add)
+    electionOrders(s,add)
+    unionOrders(s,add)
     raceOrders(s,add)
     tradeOrders(s,add)
     bargaining(s,add)
@@ -3023,6 +3484,7 @@ const Republic = (() => {
 
   function followUps(s,before,receipt){
     if(s.turn!==before&&s.fileVote){
+      if(s.dc?.union&&s.turn===7&&!s.dc.union.count)s.dc.union.count=midterms(s)
       const priorTrust=s.trust
       const notes=newsFromStaff(s,before)
       if(s.dc){
@@ -3088,6 +3550,7 @@ const Republic = (() => {
       s[k]=['cash','reserve'].includes(k)?s[k]+n:clamp(s[k]+n)
     }
     if(personal){
+      if(s.dc?.union&&['stump','listen','ohio','gulf','summitVisit','golf','interview'].includes(id))item.body+=' '+appearance(s,item.title)
       dayChange(s,id)
       if(id==='interview')item.pressAtAir=s.team[8]
       if(s.stage!=='agenda'){
@@ -3124,7 +3587,7 @@ const Republic = (() => {
     followUps(s,before,receipt)
     return receipt
   }
-  return {fileBoard,raceAlert,tradeView,pressChoices,advancePlan,civicOptions,poolQuestion,travelAlert,engagements,journeys,calendarEntry,calendarOptions,bills,financing,support,assignment,initiatives,dayPlan,modes,styles,incidents,start,scene,choose,votes,summary,exposure,seats,traits,validTeam,lineup,openingTeam,ballots,reputation,tally,pitches,mandates,districts,signatures,conditions,missions}
+  return {foreignScene,midterms,returns,envoys,fileBoard,raceAlert,tradeView,pressChoices,advancePlan,civicOptions,poolQuestion,travelAlert,engagements,journeys,calendarEntry,calendarOptions,bills,financing,support,assignment,initiatives,dayPlan,modes,styles,incidents,start,scene,choose,votes,summary,exposure,seats,traits,validTeam,lineup,openingTeam,ballots,reputation,tally,pitches,mandates,districts,signatures,conditions,missions}
 })()
 ;
 // Original one-shot cues. Nothing opens the audio device before a user gesture.
@@ -3881,8 +4344,8 @@ function raceDesk(){
  locationArt(r.closed||s.turn===r.deadline&&!r.budget?'park':'debate')+
  '<div class="row">'+portrait(r.rival)+'<div>'+tag('Challenger')+'<h3>'+r.name+'</h3></div></div>'+
  tag(r.funds+' credits · '+Math.max(-6,Math.min(6,r.points))+' election points')+
- (alert&&!events?panel(alert):'')+events+civicRows('race')+
- '<small>Campaign points count toward reelection, limited to ±6. Credits are separate from government funds.</small>'+
+ (alert&&!events?panel(alert):'')+events+midLink()+(s.dc.union?'<details data-map><summary>Regional map · '+R.returns(s).votes+'/270 votes</summary>'+regionalMap(s)+'</details>'+tag('Target · '+R.returns(s).regions[s.dc.union.target].name):'')+civicRows('race')+
+ '<small>Campaign points affect your national score, limited to ±6. Credits are separate from government funds.</small>'+
  (r.attack&&s.turn!==9?panel(tag('Opposition ad')+r.attack):'')+raceRecord()+btn('White House','myDay()','plain'))
 }
 function eastDesk(){
@@ -3900,14 +4363,194 @@ function stateLine(){
  const r=s.dc?.race
  if(!r)return ''
  const event=R.calendarEntry(s)
- return btn('<span class="grow">'+tag('Window '+s.turn+' · '+s.agenda+' agenda · '+s.response+' response')+'<b>'+(event?event.guidance:'2 PM · '+R.engagements[s.turn-1])+'</b></span>'+icon('right'),'daysAhead()','wide scheduleBar','data-schedule')
+ return btn('<span class="grow">'+tag('Window '+s.turn+' · '+s.agenda+' agenda · '+s.response+' response')+'<b>'+(event?event.guidance:s.dc.union?.appearance?.turn===s.turn?s.dc.union.appearance.title:'2 PM · '+R.engagements[s.turn-1])+'</b></span>'+icon('right'),'daysAhead()','wide scheduleBar','data-schedule')
+}
+
+// Draw each source beside its caption. The icon carries no exclusive meaning.
+function sourceMark(type,caption){
+ const shapes={
+  air:'<path d="M11 4l5 5 5-5"/><rect x="4" y="9" width="24" height="17" rx="4"/><path d="M9 21v-6l9-2v10zm13-6h2m-2 5h2"/>',
+  check:'<circle cx="13" cy="13" r="9"/><path d="M20 20l8 8M9 13l3 3 5-6"/>',
+  file:'<path d="M6 4h13l7 7v17H6zM19 4v7h7M10 16h12m-12 5h6"/><path stroke-width="4" d="M10 10h4"/>'
+ }
+ return '<div class="sourceMark '+type+'"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+shapes[type]+'</svg>'+tag(caption)+'</div>'
+}
+;
+// Regional returns use the simulated blocs and their recorded contributions.
+function regionalMap(t,final=false){
+ const data=R.returns(t)
+ if(!data)return ''
+ const title=final?'Election returns':'If the polls closed now'
+ return '<section class="regional" data-results>'+tag(title)+'<h3>'+data.votes+' to '+(538-data.votes)+' · 270 wins</h3>'+
+ '<small>You lead in gold. Stripes favor '+t.dc.race.name+'. Tap a region for its count.</small>'+
+ '<div class="blocMap">'+data.regions.map((b,i)=>btn('<b>'+b.name+'</b><span>'+b.votes+' votes</span><small>'+(b.won?'You +':'Rival +')+Math.abs(b.margin)+'</small>',
+ "regionReport("+i+")",'bloc '+(b.won?'carried':'behind'),'data-region="'+i+'"')).join('')+'</div>'+
+ '<small>Eight fictional winner-take-all regions · 538 votes. Your national score of '+data.national+' feeds each race. Meeting a regional target wins that bloc.</small></section>'
+}
+function regionReport(i){
+ const data=R.returns(s),b=data.regions[i],u=s.dc.union
+ const events=b.events.map(e=>'<p>Window '+e.turn+' · '+e.why+' <b>'+signedChange(e.amount)+'</b></p>').join('')
+ const target=R.civicOptions(s).find(o=>o.id==='target'+i)
+ popup(b.name,tag(b.votes+' electoral votes · '+(b.won?'You lead':'Rival leads'))+
+  panel('National score '+data.national+' → '+signedChange(data.influence)+'<br>'+metrics[b.metric]+' adjustment '+signedChange(b.local)+'<br>Local events '+signedChange(b.swing)+'<br><b>Total '+(data.influence+b.local+b.swing)+' · need '+b.base+'</b>')+
+  '<small>National influence is 45% of the distance from 65, capped at ±9. Every five points above or below 65 in '+metrics[b.metric].toLowerCase()+' shifts the margin by one, capped at ±5. Both round to whole points.</small>'+events+
+  (target?btn('Target '+b.name,"commitDay('target"+i+"',"+version+",'civic')",'gold','data-target="'+i+'"')+'<small>One destination change per window. Confirm a visit separately.</small>':!s.done&&u.target===i?'Current campaign destination.':'')+
+  (s.done?btn('Return to results','dismiss()'):btn('Campaign trail','raceDesk()')))
+}
+function signedChange(n){return n>0?'+'+n:String(n)}
+function membersLink(urgent=false){
+ const u=s.dc?.union
+ if(!u)return ''
+ const a=u.request,due=a&&!a.answer
+ if(urgent&&!due)return ''
+ return btn('<span class="grow"><b>'+(due?u.members[a.member].name+' is calling':'Hill relationships')+'</b><small>'+(due?'Answer now or lose the district tour':'Favors, grudges & ambitions')+'</small></span>'+icon('right'),'membersDesk()','order wide','data-members')
+}
+function membersDesk(){
+ const u=s.dc.union,a=u.request,m=a&&u.members[a.member]
+ const cards=u.members.map(x=>panel(tag(x.name)+'<b>'+x.aim+(x.promoted?' · Achieved':x.rebel?' · Opposing you':'')+'</b><br>Rapport '+signedChange(x.bond)+' · Favors '+x.favors+'<small>'+R.returns(s).regions[x.home].name+' · '+x.want+'</small>')).join('')
+ popup('On the Hill',(m&&!a.answer?tag(m.name)+'<h3>'+m.want+'</h3><p>“'+m.line+'”</p><small>Silence gives your rival a tour. Rapport −1 and regional margin −2.</small>':tag('Your contacts'))+
+  civicRows('members')+'<small>Rapport shifts bill support by up to three per member. Positive rapport lets you redeem a favor. Local turnout reflects your record in window 12.</small>'+cards+
+  '<details><summary>Washington notebook</summary>'+u.news.slice().reverse().map(n=>'<p>'+tag('Window '+n.turn+' · '+n.office)+'<b>'+n.title+'</b> '+n.fact+'</p>').join('')+'</details>'+btn('White House','myDay()','plain'))
+}
+function unionQuick(){
+ const u=s.dc?.union
+ if(!u)return ''
+ return '<div class="quickActions">'+btn('Meet cabinet',"myDay('cabinet')",'gold','data-meetings')+
+ btn('Change plans','daysAhead()','','data-calendar')+'</div>'+
+ (u.appearance?.turn===s.turn?tag('Updated · '+u.appearance.title):'')
+}
+function expiring(){
+ return midLink(true)+fileLink(true)+raceLink()+membersLink(true)+inquiryLink()+dealLink(true)+reliefLink(true)
+}
+function delegation(){
+ if(!s.dc.union||s.turn>=12)return ''
+ const {k}=R.tradeView(s),[name,want]=R.envoys[k]
+ const rows=civicRows('partners')
+ return panel(tag('Foreign delegation')+'<b>'+name+'</b><p>'+R.foreignScene(s,k)+'</p><small>Goal · '+want+'. A market statement locks in this delegation.</small>'+
+ (rows?'<details><summary>Change trading partner</summary>'+rows+'</details>':''))
+}
+// Midge is the briefing-room microphone. The reaction runs only on request.
+function poolComic(r){
+ const u=s.dc?.union
+ if(!u)return ''
+ const lid=R.calendarEntry(s,r.turn)?.lid
+ const lines={
+  tourRegion:lid?'You called a lid. I put my kids to bed. Now I’m at a rally.':'I was promised a quiet event. Then they plugged me in.',
+  raiseFunds:'The dinner was five thousand a plate. They asked me to work for exposure.',
+  tourVP:'The vice president asked me to check the sound. Then the succession plan.',
+  declineMember:'I heard that shovel hit the floor from two committees away.',
+  deniedExtension:'Congress has moved to extend the meeting instead.',
+  chirpquip:'I was muted. Your thumbs were not.',
+  chirppartner:'That man just asked if my microphone runs on a monthly subscription.',
+  chirpstate:'The governor thanks you for making this entirely their idea.',
+  showLog:'The committee would like to know what you meant by “private lunch.”',
+  buryFile:'You know that little red light? That means I kept a copy.',
+  declinedPact:'That was the sound of three interpreters saying no at once.'
+ }
+ if(!quips||!lines[r.id])return ''
+ return '<details class="midge" data-midge><summary>Midge · Hot mic outtake</summary><div><svg viewBox="0 0 88 100" width="76" height="86" aria-hidden="true">'+
+ '<path d="M44 73v16m-22 4h44M12 43v7a32 32 0 0 0 64 0v-7" fill="none" stroke="#e2ac56" stroke-width="6" stroke-linecap="round"/>'+
+ '<g class="tilt"><rect x="20" y="5" width="48" height="67" rx="23" fill="#152a46" stroke="#ffd895" stroke-width="3"/>'+
+ '<path d="M33 14h22M30 20h28M32 58h24M35 64h18" stroke="#ca9758" stroke-width="3" stroke-linecap="round"/>'+
+ '<circle cx="34" cy="34" r="10" fill="#fff3d4"/><circle cx="54" cy="34" r="10" fill="#fff3d4"/>'+
+ '<g class="look" fill="#061629"><circle cx="34" cy="35" r="5"/><circle cx="54" cy="35" r="5"/></g>'+
+ '<ellipse class="talk" cx="44" cy="50" rx="7" ry="2" fill="#ff8064"/></g></svg><p>“'+lines[r.id]+'”</p></div></details>'
+}
+
+function midLink(dueOnly=false){
+ const u=s.dc?.union
+ if(!u||s.done)return ''
+ const n=s.turn,c=u.count
+ const due=n===6||n===7&&!u.response
+ if(dueOnly&&!due)return ''
+ const label=n===6?'Midterms · Last campaign window':n===7?'Midterm results':c?'Congressional balance':'Midterm forecast'
+ const note=c?(due?(c.lower?'Claim your floor time':'Records due · Silence costs 3 trust'):'House '+c.house+' · Senate '+c.senate+' allies'):'Vote after window 6 · '+s.dc.race.funds+' credits'
+ return btn('<span class="grow"><b>'+label+'</b><small>'+note+'</small></span>'+icon('right'),'midDesk()','order wide','data-mid')
+}
+function chamber(name,count,rows){
+ const seats=[]
+ rows.forEach((size,row)=>{
+  const radius=35+row*62/(rows.length-1)
+  for(let i=0;i<size;i++){
+   const angle=Math.PI*(i+.5)/size
+   seats.push({angle,x:102-radius*Math.cos(angle),y:101-radius*Math.sin(angle)})
+  }
+ })
+ seats.sort((a,b)=>a.angle-b.angle)
+ const total=seats.length
+ return '<section><b>'+name+'</b><svg aria-hidden="true" viewBox="0 0 204 106">'+seats.map((p,i)=>'<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="'+(total===100?4:1.85)+'" fill="'+(i<count?'#ffcf73':'#80a0c7')+'"/>').join('')+'</svg><strong>'+count+' / '+total+'</strong><small>'+(count>total/2?'Allied majority':count===total/2?'Split chamber':'Opposition majority')+'</small></section>'
+}
+function seatReport(){
+ const c=R.midterms(s)
+ return '<div class="chambers">'+chamber('House',c.house,[20,23,26,29,32,35,38,41,44,47,49,51])+
+  chamber('Senate',c.senate,[12,16,20,24,28])+'</div><small>Gold seats back your agenda. Blue seats oppose it. A split Senate adds no bonus.</small>'
+}
+function midRecord(){
+ const c=s.dc?.union?.count
+ return c?'<details><summary>Midterms · '+c.title+'</summary>'+seatReport()+'<p>'+c.fact+'</p></details>':''
+}
+function midDesk(){
+ const u=s.dc.union,c=R.midterms(s),r=s.dc.race
+ const rows=civicRows('mid')
+ const list=c.parts.map(b=>'<p><b>'+b.name+'</b><br>House '+b.house+'/'+b.seats+' · Senate '+b.senate+'/'+b.classSize+'<br><small>Local support shift '+signedChange(b.local)+'</small></p>').join('')
+ const record=u.field.map(o=>'<small>Window '+o.turn+' · '+c.parts[o.region].name+' · '+(o.kind==='house'?'House organizing':'Senate ad')+'</small>').join('')
+ popup('Midterms',tag(u.count?'Certified · '+c.title:'Forecast · Vote after window 6')+seatReport()+
+  (u.count?'<p>'+c.fact+'</p>'+(s.turn===7&&!u.response?tag(c.lower?'Use your slot this window':'Oversight · Silence costs 3 trust'):''):
+  tag(c.parts[u.target].name+' · '+r.funds+' campaign credits')+
+   '<small>Share your reelection funds with local candidates. One push per window.</small>')+
+  rows+socialLink()+(!u.count?btn('Choose region on campaign map','openCampaignMap()','','data-mid-map'):'')+
+  (!u.count&&!rows?'<small>'+(u.field.some(o=>o.turn===s.turn)?'Local team funded this window.':!r.funds?'Host a donor dinner on the campaign trail to raise credits.':'This region is fully backed.')+'</small>':'')+
+  '<details><summary>Regional '+(u.count?'returns':'forecast')+'</summary>'+list+record+'</details>'+
+  '<details><summary>How the vote works</summary><p>All 435 House seats and 34 Senate seats are contested in this fictional cycle. Each side holds 33 Senate seats outside the vote. House support follows approval, services and pledge delivery. Senate support follows trust, Congress and base enthusiasm. Regional visits and relationships affect both.</p><p>Each allied majority adds 3 bill support. An opposing majority costs 3. Senate support also affects mission extensions. Both chambers influence investigations.</p></details>'+
+  btn('White House','myDay()','plain'))
+}
+
+function openCampaignMap(){
+ raceDesk()
+ const map=sheet.querySelector('[data-map]')
+ map.open=true
+ map.scrollIntoView({block:'start'})
+}
+
+// Original illustrated account badges. Every spoken line also appears as text.
+function founderBadge(i){
+ const faces=[
+  '<path fill="#ffac57" d="M9 24L3 10l14 2L14 1l15 8 15-7-3 11 12-1-9 16Z"/><rect x="10" y="20" width="36" height="12" rx="4" fill="#11223a"/><path fill="#64e4ff" d="M15 23h10l-6 6h-5zm17 0h10l-6 6h-5z"/><path fill="white" d="M21 36h17q-6 11-17 0"/>',
+  '<path fill="#271b47" d="M9 24Q1 8 20 6 40-4 50 15L42 26 35 14 14 20Z"/><g fill="#fdf7dd" stroke="#462365" stroke-width="2"><circle cx="19" cy="26" r="8"/><circle cx="37" cy="26" r="8"/></g><circle cx="21" cy="27" r="3"/><circle cx="35" cy="27" r="3"/><path fill="none" stroke="#271b47" stroke-width="2" d="M24 40q6-5 11-1"/>',
+  '<path fill="#411f18" d="M9 24C0 1 52-4 47 23L37 13l-21 4Zm3 7q14 10 32 0l-3 12-13 7-13-8z"/><path stroke="#f9ede2" stroke-width="3" d="M19 38h15"/><circle cx="20" cy="26" r="3"/><circle cx="36" cy="26" r="3"/><ellipse cx="28" cy="27" rx="26" ry="9" fill="none" stroke="#fee590" stroke-width="2" transform="rotate(-28 28 27)"/>'
+ ]
+ return '<svg aria-hidden="true" class="founder" viewBox="0 0 56 56"><rect width="56" height="56" rx="28" fill="'+['#155070','#944795','#266247'][i]+'"/><path d="M6 56Q28 29 50 56" fill="#172235"/><rect x="11" y="9" width="34" height="38" rx="16" fill="'+['#fbc796','#bd7749','#ffd8ab'][i]+'"/>'+faces[i]+'</svg>'
+}
+function socialLink(){
+ const u=s.dc?.union
+ if(!u)return ''
+ const t=u.thread
+ return btn('<span class="grow">'+tag('Chirper · '+(t&&!t.answer?'Trending':'Your feed'))+'<b>'+(t?.headline||'The year in screenshots')+'</b></span>'+icon('right'),'socialDesk()','wide order','data-social')
+}
+function socialDesk(){
+ const u=s.dc.union,t=u.thread
+ const history=u.threads.filter(x=>x.reply).reverse().map(x=>panel(tag('Window '+x.turn+' · '+x.headline)+
+  (x.quote?'<p>'+x.quote+'</p>':'<small>No reply</small>')+x.reply)).join('')
+ const back=btn('White House','myDay()','plain')
+ if(!t)return popup('Chirper',history+back)
+ const g=u.gov[t.g],f=u.tech[t.f],region=R.returns(s).regions[t.g].name
+ const roster='<details><summary>Governors & founders</summary>'+[...u.gov,...u.tech].map(x=>'<p><b>'+x.name+'</b> · '+(x.state||x.company)+'<br>'+x.line+'<br><small>Rapport '+signedChange(x.bond)+'</small></p>').join('')+'</details>'
+ const past=u.threads.at(-2)
+ popup('Chirper',tag((s.turn<=6?'Midterm watch':'Campaign wire')+' · '+region)+
+  '<div class="chirp"><h3>'+t.headline+'</h3><p>'+t.story+'</p></div>'+
+  (t.answer?panel(tag('On record · '+t.reach.toLocaleString('en-US')+' views')+t.quote+'<p>Look for the reply next window.</p>'):btn('Jump to replies ↓',"sheet.querySelector('[data-civic=chirpstaff]').focus()",'plain','data-chirp-jump'))+
+  '<div class="caller"><b>'+g.name+' · '+g.state+'</b><p>“'+g.line+'”</p><small>Wants '+g.need+' · Rapport '+signedChange(g.bond)+'</small></div>'+
+  '<div class="caller"><div class="row">'+founderBadge(t.f)+'<div><b>'+f.name+'</b><br>'+tag(f.company)+'</div></div><p>“'+f.line+'”</p><small>Wants '+f.ask+' · Rapport '+signedChange(f.bond)+'</small></div>'+
+  (t.answer?'':'<small>One optional reply. Silence leaves the governor the last word. All posts stay in this game.</small>'+civicRows('social'))+
+  (past?panel(tag('Last time · '+past.headline)+past.reply):'')+roster+
+  (history?'<details><summary>Earlier threads</summary>'+history+'</details>':'')+back)
 }
 ;
 // One sample day per campaign window. The published line never includes private stops.
 function publicNotice(n){
  const r=R.calendarEntry(s,n)
  return '<div class="poolNotice">'+tag('Public schedule · Window '+n)+
- (r?r.guidance:'2:00 PM · '+R.engagements[n-1])+'</div>'
+ (r?r.guidance:s.dc?.union?.appearance?.turn===n?'Updated · '+s.dc.union.appearance.title:'2:00 PM · '+R.engagements[n-1])+'</div>'
 }
 function calendarRecord(r,compact=false){
  const itinerary='<div class="poolNotice">'+tag('Originally announced')+'2:00 PM · '+r.original+
@@ -3918,6 +4561,7 @@ function calendarRecord(r,compact=false){
 function flightDesk(){
  const r=R.calendarEntry(s)
  const back=btn('White House','myDay()','plain')
+ if(!r&&s.dc?.union?.appearance?.turn===s.turn)return popup('Today’s itinerary',tag('Plans updated')+'<h3>'+s.dc.union.appearance.title+'</h3><p>The featured appearance is booked. Schedule travel next window.</p>'+back)
  if(r)return popup('Today’s itinerary',calendarRecord(r)+'<small>Today’s plans are set. Each campaign window has one featured day.</small>'+btn('Calendar','daysAhead()')+back)
  const option=(key,title,detail)=>btn('<span class="grow"><strong>'+title+'</strong><small>'+detail+'</small></span>'+icon('right'),"departure('"+key+"')",'order','data-trip="'+key+'"')
  const routes=R.calendarOptions(s),alert=R.travelAlert(s)
@@ -3939,7 +4583,7 @@ function departure(key){
  if(!rows.length)return flightDesk()
  if(rows.length===1)return tripPreview(rows[0].id)
  const o=rows[0]
- const btnMode=(mode,title,note)=>btn('<span class="grow"><strong>'+title+'</strong><small>'+note+'</small></span>'+icon('right'),"tripPreview('"+rows.find(v=>v.mode===mode).id+"')",'order','data-guidance="'+mode+'"')
+ const btnMode=(mode,title,note)=>!rows.some(v=>v.mode===mode)?'<small>The VP is unavailable.</small>':btn('<span class="grow"><strong>'+title+'</strong><small>'+note+'</small></span>'+icon('right'),"tripPreview('"+rows.find(v=>v.mode===mode).id+"')",'order','data-guidance="'+mode+'"')
  popup(o.title,publicNotice(s.turn)+'<p>'+o.detail+'</p>'+tag('What should we tell the press?')+
   btnMode('update','Send the VP','Update the listing. The event goes ahead without you.')+
   btnMode('cancel','Cancel the appearance','Announce private time. Leave the pool on duty.')+
@@ -4007,7 +4651,7 @@ function previewNote(c,o){
   '<div class="balance"><span>'+(k==='cash'?(newBudget?'Funds after new budget':'Available funds'):'Emergency reserve')+'</span><b>'+fmt(k,s[k])+' → '+fmt(k,copy[k])+'</b></div>').join('')
  const relationship=c.id==='hotMic'?'<div class="balance"><span>'+lead(s,8)+'</span><b>'+(copy.arc.press===1?'In favor':'Sidelined')+'</b></div>'+(copy.arc.press===1?'<div class="futureCost">Window 11 · Optional help desk costs $5B.</div>':''):''
  const consequence=c.id==='reckoning'?'<p>District · '+(copy.fileVote.allied?'Backing secured':(o.id==='localFix'?'−2':'−7')+' election points')+'</p>':''
- return '<div class="orderImpact">'+(copy.turn!==s.turn&&s.dc?.market?inquiryLink():'')+(copy.turn!==s.turn&&s.dc?.bargain?dealLink(true):'')+(copy.turn!==s.turn&&s.dc?.relief?reliefLink(true):'')+consequence+(s.mandate&&copy.done?'<p>Election forecast · '+R.tally(s).score+' → '+R.tally(copy).score+' / 72 needed</p>'+standing(copy):'')+balances+relationship+'<div class="timeCost">'+appointmentNote(s,copy)+'</div></div>'
+ return '<div class="orderImpact">'+((copy.turn!==s.turn||copy.done)&&s.dc?expiring():'')+consequence+(s.mandate&&copy.done?'<p>Election forecast · '+(s.dc?.union?R.returns(s).votes+' → '+R.returns(copy).votes+' / 270 needed':R.tally(s).score+' → '+R.tally(copy).score+' / 72 needed')+'</p>'+standing(copy):'')+balances+relationship+'<div class="timeCost">'+appointmentNote(s,copy)+'</div></div>'
 }
 
 // Use the actual cabinet ballot. A unanimous cabinet never invents a dissenter.
@@ -4028,7 +4672,7 @@ function cabinetAside(order,later=false){
 // Explain the published score. The rules remain the sole authority on who won.
 function standing(t){
  const {weakest,score,priority,shortfall}=R.tally(t)
- return '<small>Election '+score+'/72 · Lowest '+metrics[weakest]+' '+t[weakest]+'<br>Target '+metrics[priority]+' '+t[priority]+'/65'+(shortfall?' (−'+shortfall+' points)':' ✓')+'</small>'
+ return '<small>'+(t.dc?.union?R.returns(t).votes+'/270 votes · National '+score:'Election '+score+'/72')+' · Lowest '+metrics[weakest]+' '+t[weakest]+'<br>Target '+metrics[priority]+' '+t[priority]+'/65'+(shortfall?' (−'+shortfall+' points)':' ✓')+'</small>'
 }
 // Reconstruct the historical change, without attributing the result to one order.
 function campaignTrace(t){
@@ -4050,13 +4694,13 @@ function electionReport(t){
  if(!t.mandate)return ''
  const {score,pledge}=R.tally(t)
  const r=t.history.find(x=>x.id==='delegate')||t.history.find(x=>x.adviser!=null)
- return panel(tag(score===72?'Won at the threshold':score>72?'Won by '+(score-72):'Fell short by '+(72-score))+standing(t)+'<p>Promise '+t.progress+'% · '+(pledge>0?'+':'')+pledge+' points</p>'+campaignTrace(t))+
+ return panel(tag(t.dc?.union?'National score · '+score:score===72?'Won at the threshold':score>72?'Won by '+(score-72):'Fell short by '+(72-score))+standing(t)+'<p>Promise '+t.progress+'% · '+(pledge>0?'+':'')+pledge+' points</p>'+campaignTrace(t))+
  (r?panel(tag('Cabinet record · '+cast[r.adviser][0])+'<p>'+r.body+'</p>'):'')
 }
 function scoreCard(t){
  if(t.mandate){
    const {rows}=R.tally(t)
-   return '<details class="scoreCard"><summary>'+(t.done?'How was I scored?':'Election math · '+R.tally(t).score+' / 72 needed')+'</summary>'+rows.map(([name,n])=>'<div class="split"><span>'+name+'</span><b>'+n.toFixed(2)+'</b></div>').join('')+
+   return '<details class="scoreCard"><summary>'+(t.done?'How was I scored?':t.dc?.union?'National score · '+R.tally(t).score:'Election math · '+R.tally(t).score+' / 72 needed')+'</summary>'+rows.map(([name,n])=>'<div class="split"><span>'+name+'</span><b>'+n.toFixed(2)+'</b></div>').join('')+
    '<small>Your lowest measure counts again. Finish the promise for +2 or lose one point per 5% left. For your target measure, lose one per five points or part below 65, up to eight. Services below 50 cost four. Breaking a commitment costs three. Round once, then limit to 0–100.</small></details>'
  }
 
@@ -4225,7 +4869,7 @@ function dayPreview(id){
  const back=o.slot?String(o.slot):breakIds.includes(id)?"'break'":outingIds.includes(id)?"'road'":"'hill'"
  popup(o.title,(o.slot?tag(R.initiatives[o.slot][0]):'')+'<p>'+o.detail+'</p>'+panel(effects)+forecast+
    (o.disabled?'<p class="warn">'+o.disabled+'</p>':'<p>'+(plan.replace?'Uses this agenda appointment and ends the window.':'Uses your personal visit. The current briefing stays open.')+'</p>'+
-   (plan.replace?fileLink(true)+raceLink():'')+(plan.replace&&s.dc?.market?inquiryLink():'')+(plan.replace&&s.dc?.bargain?dealLink(true):'')+(plan.replace&&s.dc?.relief?reliefLink(true):'')+btn('Confirm · '+o.title,"commitDay('"+id+"',"+version+")",'gold','data-confirm-day'))+
+   (plan.replace&&s.dc?expiring():'')+btn('Confirm · '+o.title,"commitDay('"+id+"',"+version+")",'gold','data-confirm-day'))+
    btn('Reconsider','myDay('+back+')','plain'))
 }
 function commitDay(id,n,source='day'){
@@ -4300,15 +4944,15 @@ function houseOptions(){
  const due=meeting&&!R.dayPlan(s).lock&&R.dayPlan(s).rows.find(o=>o.id===meeting)
  const message=s.history.at(-1)?.dispatch?s.history.at(-1):null
  return art('oval','Window '+s.turn+' · $'+s.cash+'B')+
- stateLine()+(s.dc?capitalLinks():'')+fileLink()+
+ stateLine()+unionQuick()+(s.dc?capitalLinks():'')+midLink()+membersLink()+socialLink()+fileLink()+
  (planned?btn('Today · '+planned[0],planned[1]==='press'?'pressPool()':"myDay('"+planned[1]+"')",'gold','data-due'):'')+
  (message&&!s.dc?dispatchesFor(message):'')+
  (s.base===undefined?'':btn('<b>Base '+s.base+'% · Approval '+s.approval+'%</b><small>'+(R.poolQuestion(s)?'Take a press question':'Review the press exchange')+'</small>','pressPool()','wide pollStrip','data-pool'))+
  (trip?btn('Today · '+R.journeys[meeting][0],"departure('"+meeting+"')",'gold','data-due'):'')+
  (due?btn('Today · '+due.title,"dayPreview('"+due.id+"')",'gold','data-due'):'')+
  '<div class="houseGrid">'+
- houseLink('Cabinet Room','Meet your team',"myDay('cabinet')",'data-meetings')+
- houseLink('Calendar','Public & private',"myDay('calendar')",'data-calendar')+
+ (s.dc?.union?'':houseLink('Cabinet Room','Meet your team',"myDay('cabinet')",'data-meetings')+
+ houseLink('Calendar','Public & private',"myDay('calendar')",'data-calendar'))+
  houseLink('Congress',p?{passed:'Ready to sign',stalled:'Talk to the chair',filed:'Vote pending'}[p.stage]:s.law?'Your law':'Draft a bill',"myDay('hill')",'data-hill')+
  (s.dc?houseLink('Economy & trade',s.dc.stocks?'Union 100 · '+s.dc.stocks.value:'Stocks, prices & jobs','marketDesk()','data-market'):'')+
  houseLink('Travel','Fly or ride',"myDay('road')",'data-road')+
@@ -4371,7 +5015,7 @@ function reserveDay(n,id){
 function congressDesk(action,back){
  const p=s.proposal
  const options=R.dayPlan(s).rows
- const link=locationArt('capitol','',true)+fileLink()+dealLink()+dealRecord()+(s.dc?btn('Transit reporting · Congress',"capitalDesk()",'','data-transit'):'')
+ const link=(s.dc?.union?'<small>Members and midterms shift support · '+signedChange(R.support(s,0)-s.congress-(s.lobby?10:0)-(s.proposal?.boost||0))+'</small>':'')+locationArt('capitol','',true)+midLink()+membersLink()+fileLink()+dealLink()+dealRecord()+(s.dc?btn('Transit reporting · Congress',"capitalDesk()",'','data-transit'):'')
  if(s.law)return popup('Signed law',link+tag('Enacted')+'<h3>'+R.bills[s.law-1][0]+'</h3><p>'+R.bills[s.law-1][1]+'</p><small>One signature bill per term.</small>'+back)
  if(p)return popup(R.bills[p.i][0],link+tag(R.financing[p.k])+
  '<p>'+({filed:'Next window, 55 support clears committee and both chambers. Current projection '+R.support(s,p.k)+'.',stalled:'Committee stalled. You can bargain for another vote or withdraw.',passed:'Both chambers have approved the bill. Your signature releases the funds.'})[p.stage]+'</p>'+
@@ -4421,7 +5065,7 @@ function marketDesk(){
  const markets=stockLink()+(tape?stockRecord()+(last?.turn===s.turn?'<p>'+last.fact+'</p>':''):'')
  const trade=e.pending?panel(tag('Order filed')+'Forecast · '+e.pending.body+'<p>Next basket $'+e.pending.basket+' · jobs '+e.pending.jobs+'</p>'):
   s.turn===12?'Trading closed for the term.':tag(country+' · '+goods)+'<p>'+capital+' · '+(heat>0?'Retaliating':heat<0?'Cooperating':'Neutral')+'. One optional trade order this window.</p>'+civicRows('trade')
- popup(title,report+markets+locationArt('jobs','',true)+tag('Basket $'+e.basket+' · Jobs '+e.jobs)+
+ popup(title,report+delegation()+markets+locationArt('jobs','',true)+tag('Basket $'+e.basket+' · Jobs '+e.jobs)+
   '<small>Both start at 100. Cheaper groceries and more jobs help approval. Partners remember your last deal.</small>'+
   (e.log.length?'<p>'+e.log.at(-1).fact+'</p>':'')+trade+(!urgent&&ethics?tag('The press release')+ethics:'')+tradeRecord()+btn('White House','myDay()','plain'))
 }
@@ -4468,7 +5112,7 @@ function capitalLinks(){
  if(!d)return ''
  const call=d.call&&!d.call.answer
  return '<div class="dcBar">'+
- btn('<b>Advance time</b><small>Deadlines</small>','timeDesk()','gold','data-time')+
+ btn('<b>Advance time</b><small>Deadlines</small>','timeDesk()',s.dc.union?'':'gold','data-time')+
  btn('<b>Around Washington</b><small>'+d.feed.at(-1).title+'</small>','capitalDesk()','','data-capital')+'</div>'+
  raceLink()+inquiryLink()+dealLink()+reliefLink()+(call?btn(icon('phone')+' Secure line · '+d.call.title,"capitalDesk('call')",'wide','data-secure'):'')+
  (d.job&&s.stage==='spill'?'<small>'+d.job.name+' · Spill assigned. Advance time to execute.</small>':'')
@@ -4520,7 +5164,7 @@ function capitalDesk(focus=''){
  const press=R.poolQuestion(s)?btn('Take a question','pressPool()','','data-question'):''
  const latest=d.feed.filter(a=>a.turn===s.turn&&a.office!=='Secure line'&&!(job&&a.office===job.name)&&!(a.office==='County'&&s.turn===2)).map(a=>'<p><b>'+a.office+' · '+a.title+'</b><br>'+a.fact+'</p>').join('')
  const place=[2,4].includes(s.turn)?'court':[1,3,7,10].includes(s.turn)?'hearing':[5,8].includes(s.turn)?'capitol':s.turn===6?'health':s.turn===9?'bridge':'white'
- popup(top,fileLink()+dealLink()+(focus==='call'?duty+loans:loans+duty)+reliefRecord()+locationArt(place,'',true)+latest+press+issue+hillStatus()+clips+
+ popup(top,socialLink()+fileLink()+dealLink()+(focus==='call'?duty+loans:loans+duty)+reliefRecord()+locationArt(place,'',true)+latest+press+issue+hillStatus()+clips+
   '<details><summary>All dispatches · '+d.feed.length+'</summary>'+updates+'</details>'+btn('White House','myDay()','plain'))
 }
 function timeDesk(){
@@ -4537,7 +5181,7 @@ function timeDesk(){
  const list=plan.steps.map(o=>'<p><b>'+o.title+'</b><br><small>'+o.detail+(o.cost&&o.cost!=='No cash cost'?' · '+o.cost:'')+'</small></p>').join('')
  popup('Advance time',tag('Window '+s.turn+' · Staff plan')+
    (plan.removed?panel('Without a defense this plan ends in conviction and removal.'):'')+
-   (end?fileLink(true)+raceLink()+inquiryLink()+dealLink(true):'')+
+   (end?expiring():'')+
    (end&&warning.length?panel(warning.join('<br>'))+btn('Review deadlines','capitalDesk()'):'')+
    (s.stage==='spill'&&!d.job?btn('Set a response budget','assignDesk()','','data-budget'):'')+
    (list?'<small>Confirm to authorize these actions together.</small>'+list:'')+
@@ -4566,17 +5210,19 @@ function showRecap(){
    rows.map(o=>'<details><summary>'+o.headline+'</summary><p>'+o.body+'</p></details>').join('')+
    (last.transfer!==undefined?'<p>'+s.dc.feed.find(a=>a.turn===3&&a.office==='GNN').fact+'</p>':'')+clip+
    (last.dispatch?dispatchesFor(last):'')+
-   fileLink(true)+raceLink()+inquiryLink()+dealLink()+reliefLink()+(s.dc.call&&!s.dc.call.answer?btn('Answer · '+s.dc.call.title,"capitalDesk('call')",'gold','data-secure'):'')+
+   midLink(true)+fileLink(true)+raceLink()+membersLink(true)+inquiryLink()+dealLink()+reliefLink()+(s.dc.call&&!s.dc.call.answer?btn('Answer · '+s.dc.call.title,"capitalDesk('call')",'gold','data-secure'):'')+
    btn('Around Washington','capitalDesk()','','data-capital')+
    btn('White House','myDay()','','data-house-return')+btn('Briefing','dismiss()','plain'))
 }
 function civicPlace(r){
+ if(r.id.startsWith('chirp'))return 'press'
+ if(/^(backhouse|backsenate|floorTime|shareFloor|showLog|contestScope)/.test(r.id))return 'capitol'
  if(/^file[0-9]-/.test(r.id))return R.fileBoard(s).cases[Number(r.id[4])].place
  if(r.id.endsWith('File'))return 'hearing'
  if(['inspect','publish','tease'].includes(r.id))return 'east'
  if(['fundPark','parkDeal'].includes(r.id))return 'park'
  if(['debateFacts','debateJoke','replyAd','vpStage','vpExit'].includes(r.id))return 'debate'
- if(['countyTour','donorNight'].includes(r.id))return 'rally'
+ if(['tourRegion','tourVP','raiseFunds','countyTour','donorNight'].includes(r.id))return 'rally'
  if(['victoryLap','waitPayroll'].includes(r.id))return 'jobs'
  if(['borderDuty','tradePact','retool'].includes(r.id))return 'jobs'
  if(['cookBooks','correctBasket','outsideAudit'].includes(r.id))return 'press'
@@ -4596,19 +5242,27 @@ function civicPlace(r){
  return r.id==='publishLogs'?'hearing':'white'
 }
 function civicResult(r){
- const market=/^(borderDuty|tradePact|retool|cookBooks|correctBasket|outsideAudit|replaceAG|produceFiles|fightFiles|writtenDefense|swornDefense)/.test(r.id)
+ const market=/^(envoy|declinedPact|borderDuty|tradePact|retool|cookBooks|correctBasket|outsideAudit|replaceAG|produceFiles|fightFiles|writtenDefense|swornDefense)/.test(r.id)
  const more=r.id.startsWith('cap')
+ const chirp=r.id.startsWith('chirp')
+ const mid=/^(backhouse|backsenate|floorTime|shareFloor|showLog|contestScope)$/.test(r.id)
+ const campaign=/^(target|tourRegion|tourVP|raiseFunds)/.test(r.id)
+ const staff=/^(favor|pledge$|backMember|declineMember)/.test(r.id)
  if(s.done)return display(mast('Senate verdict')+stack(locationArt('hearing')+'<h1>Removed from office</h1><p>'+r.body+'</p>'+btn('View record','proceed()','gold','data-next')))
  return display(mast('West Wing',r.turn)+'<div class="splitview arrive">'+
   stack(locationArt(civicPlace(r),'Presidential action')+
   '<h1>'+r.headline+'</h1><p>'+r.body+'</p>'+changes+dispatchesFor(r))+
-  stack(btn(market?'Economy & trade':more?'Review staff plan':'Around Washington','civicBack('+more+','+market+')','gold','data-civic-next')+
+  stack(poolComic(r)+btn(chirp?'Chirper':mid?'Midterms':campaign?'Campaign trail':staff?'On the Hill':market?'Economy & trade':more?'Review staff plan':'Around Washington','civicBack('+more+','+market+','+campaign+','+staff+','+mid+','+chirp+')','gold','data-civic-next')+
     btn('White House','proceed(true)','','data-next'))+'</div>')
 }
-function civicBack(time,market){
+function civicBack(time,market,campaign,staff,mid,chirp){
  if(!pending)return
  pending=false;changes='';save();desk()
- if(market)marketDesk()
+ if(chirp)socialDesk()
+ else if(mid)midDesk()
+ else if(campaign)raceDesk()
+ else if(staff)membersDesk()
+ else if(market)marketDesk()
  else if(time)timeDesk()
  else capitalDesk()
 }
@@ -4643,9 +5297,9 @@ function stockTape(){
  const m=s.dc?.stocks
  if(!m)return ''
  const lo=Math.min(...m.ticks)-6,hi=Math.max(...m.ticks)+6
- const x=i=>5+i*290/(m.ticks.length-1),y=n=>6+54*(hi-n)/(hi-lo)
+ const x=i=>5+i*290/Math.max(1,m.ticks.length-1),y=n=>6+54*(hi-n)/(hi-lo)
  const points=m.ticks.map((n,i)=>x(i)+','+y(n)).join(' ')
- const change=m.value-m.ticks.at(-2),color=change<0?'#ff9978':'#8ae8bf'
+ const change=m.value-(m.ticks.at(-2)??1000),color=change<0?'#ff9978':'#8ae8bf'
  return panel(tag('Union 100 · Fictional stock index')+'<strong>'+m.value+' &nbsp; '+(change>0?'▲ +':change<0?'▼ ':'')+change+' pts · last move</strong>'+
   '<svg data-tape aria-hidden="true" viewBox="0 0 300 66" style="display:block;width:100%;height:auto;stroke:none"><path d="M4 '+y(1000)+'H296" stroke="#9bafca" stroke-dasharray="4 5"/><polyline points="'+points+'" stroke="'+color+'" stroke-width="2.5" fill="none"/>'+m.ticks.map((n,i)=>'<circle fill="'+color+'" cx="'+x(i)+'" cy="'+y(n)+'" r="3"/>').join('')+'</svg>'+
   '<small>Started at 1,000 · Remarks and closing prices</small>')
@@ -4691,12 +5345,12 @@ function fileDesk(){
  const {open,log,cases}=R.fileBoard(s)
  const tip=log.find(r=>r.phase==='open')
  const last=log.filter(r=>r.turn===s.turn-1).at(-1)
- const due=log.find(r=>r.turn===s.turn-2&&r.outcome)
+ const due=log.find(r=>(r.heard||r.turn+1)===s.turn-1&&r.outcome)
  const list=cases.filter(c=>!c.taken).sort((a,b)=>Number(b.linked)-Number(a.linked))
  const back=btn('White House','myDay()','plain')
- const record=tip?tag(tip.channel+' · '+tip.member)+'<h3>'+cases[tip.i].title+'</h3><p>'+tip.reply+'</p>'+
-   panel(tag('On air · Unverified')+tip.spin+'<p>'+tip.check+'</p>')+
-   tag('Evidence · '+cases[tip.i].source)+'<p>'+cases[tip.i].proof+'</p><small>Respond this window. Silence costs 2 trust. The inquiry continues either way.</small>'+
+ const record=tip?btn('See responses ↓',"sheet.querySelector('[data-civic=protectFile]').focus()",'plain','data-jump')+tag(tip.channel+' · '+tip.member)+'<h3>'+cases[tip.i].title+'</h3><p>'+tip.reply+'</p>'+(tip.punch&&!tip.spin.includes(tip.punch)?'<p>'+tip.punch+'</p>':'')+
+   panel(sourceMark('air',tip.heard&&tip.spin.includes('opens the hearing')?'Committee hearing':'On air · Unverified')+tip.spin+sourceMark('check','Gloria’s fact check')+tip.check)+
+   sourceMark('file','Evidence · '+cases[tip.i].source)+'<p>'+cases[tip.i].proof+'</p><small>Respond this window. Silence costs 2 trust. The inquiry continues either way.</small>'+
    (tip.promised?tag('On tape · Silence or concealment costs 2 extra campaign points'):'')+
    civicRows('disclosure')+(R.poolQuestion(s)?btn('Take Tucker’s question',"pressPool('tucker')",'','data-source-press'):''):
    last?panel(tag(last.member+' · Reply')+last.reply+(last.phase==='review'?'<p>Response filed. Findings next window.</p>':'')):''
@@ -4986,12 +5640,14 @@ function config(t){
  if(t.travelRisk===true)c.travelRisk=true
  if(t.dc||t.living===true)c.living=true
  if(t.dc?.race||t.race===true)c.race=true
+ if(t.dc?.union||t.union===true)c.union=true
  if(t.team){c.team=R.openingTeam(t);c.vp=c.team[1];c.treasury=c.team[5];c.automatic=!!t.automatic}
  return c
 }
 function pack(){return JSON.stringify({schema:s.fileVote?6:s.mandate?5:s.politics?4:s.arc?3:s.team?2:1,config:config(s),choices:s.history.map(r=>[r.assigned===undefined?r.scene:'assignment',r.id]),diary:s.diary,house:s.house,pending})}
 function unpack(raw){
  const a=JSON.parse(raw),c=a.config
+ if(c.union!==undefined&&(c.union!==true||c.race!==true))throw Error()
  if(c.race!==undefined&&(c.race!==true||!c.living))throw Error()
  if(c.dc!==undefined||c.living!==undefined&&(c.living!==true||c.travelRisk!==true||a.schema!==6))throw Error()
  if([4,5,6].includes(a.schema)!==(c.politics===true)||[5,6].includes(a.schema)!==(c.mandate===true)||(a.schema===6)!==(c.coalition===true))throw Error()
@@ -4999,7 +5655,7 @@ function unpack(raw){
  if([2,3,4,5,6].includes(a.schema)){
    if(!R.validTeam(c.team)||c.team[1]!==c.vp||c.team[5]!==c.treasury||typeof c.automatic!=='boolean')throw Error()
  }else if(a.schema!==1||c.team!==undefined)throw Error()
- if(typeof c.goal!=='string'||!Array.isArray(a.choices)||a.choices.length>(c.race?200:c.living?165:c.travelRisk?126:114)||!Number.isInteger(c.seed)||c.seed<1||c.seed>999999||![6,7,8].includes(c.vp)||![18,19,20].includes(c.treasury)||!Object.hasOwn(goalNames,c.goal))throw Error()
+ if(typeof c.goal!=='string'||!Array.isArray(a.choices)||a.choices.length>(c.union?260:c.race?200:c.living?165:c.travelRisk?126:114)||!Number.isInteger(c.seed)||c.seed<1||c.seed>999999||![6,7,8].includes(c.vp)||![18,19,20].includes(c.treasury)||!Object.hasOwn(goalNames,c.goal))throw Error()
  const state=R.start(config(c))
  let before
  for(const [scene,stored] of a.choices){
@@ -5219,7 +5875,7 @@ function intro(){
  display('<header><div class="row"><img alt="Explosive Designs" width="47" src="'+pictures.studio+'">'+tag('Explosive Designs<br>Game Studio')+'</div>'+(step?'':btn('Skip intro','takeOffice(true)','plain'))+'</header>'+
  stack(art(picture)+tag(who)+'<h1>'+line+'</h1><p class="ink">'+txt+'</p>'+btn(step?'Review three options '+icon('right'):icon('phone')+' Answer the phone',step?'takeOffice()':'step++;intro()','gold')+btn(officePin(0)+'Run my own day','takeOffice(true)','stateStart','data-house-start')),'intro')
 }
-function takeOffice(house=false){Sound.stop();s=R.start({...draft,travelRisk:true,living:true,race:true});if(house)s.house=true;pending=false;save();desk();if(house)myDay()}
+function takeOffice(house=false){Sound.stop();s=R.start({...draft,travelRisk:true,living:true,race:true,union:true});if(house)s.house=true;pending=false;save();desk();if(house)myDay()}
 function resume(){activate('paper');if(pending)result();else if(s.done)end();else{desk();if(s.house)myDay()}}
 function mast(label,windowNumber=s.turn){
  return '<header class="mast">'+btn(icon('menu'),'tools()','round','aria-label="Menu"')+'<div class="center"><div class="tag">'+label+'</div><div class="date">Year '+Math.ceil(windowNumber/3)+' · Window '+windowNumber+'/12</div></div>'+btn(icon('file'),'book()','round','aria-label="Presidential record"')+'</header>'+myDayButton()
@@ -5251,7 +5907,7 @@ function mail(r){
  return note?'<details class="post"><summary>✉ &nbsp; '+note.place+'</summary><p>Dear President '+president(s).split(' ')[1]+',</p><p>'+note.text+'</p><p><b>— '+note.from+'</b></p></details>':''
 }
 function book(){
- popup('Your record',dayRecord()+(s.mandate?scoreCard(s):'')+districtRecord(s)+publicImage(s)+panel(promiseLine()+'<div class="split"><span>Initiatives taken</span><b>'+s.plans+'</b></div><div class="split"><span>Responses taken</span><b>'+s.responses+'</b></div>'+
+ popup('Your record',dayRecord()+regionalMap(s)+(s.mandate?scoreCard(s):'')+districtRecord(s)+publicImage(s)+panel(promiseLine()+'<div class="split"><span>Initiatives taken</span><b>'+s.plans+'</b></div><div class="split"><span>Responses taken</span><b>'+s.responses+'</b></div>'+
  Object.keys(metrics).filter(k=>k!=='progress'&&s[k]!==undefined).map(k=>'<div class="split"><span>'+metrics[k]+'</span><b>'+fmt(k,s[k])+'</b></div>').join('')+
  (s.owed?'<p>Committed next year • $'+s.owed+'B</p>':'')+'<small>Service measures how well people can reach public services. Approval measures how they feel about your presidency.</small>')+
  issueCard(true)+feud(s)+btn('Your administration','staffRecord()')+btn('Review cabinet vote','votes()')+s.history.map(mail).reverse().join('')+tag('Decision archive • latest first')+
@@ -5394,9 +6050,9 @@ function proceed(plan=false){
 function end(){
  collect();view='end';const v=R.summary(s)
  if(s.dc?.market?.case?.removed)return display(mast('End of term')+stack(locationArt('hearing')+'<h1>'+v.legacy+'</h1>'+fileHistory()+raceRecord()+stockRecord()+tradeRecord()+dealRecord()+btn('Presidential library','library()')+btn('Try another cabinet','setup(true)','gold')+btn('Title screen','home()','plain')))
- display(mast('Election night')+'<div class="splitview">'+stack(art(v.won?'election':'desk')+'<div class="returns"><div>'+tag('Election score')+'<b>'+v.score+' <small>/ '+(v.threshold||72)+' needed</small></b></div>'+meter(Math.min(100,100*v.score/(v.threshold||72)))+'</div>'+'<h1>'+(v.won?'Four more years!':'A peaceful transfer.')+'</h1><p>'+(s.mandate?v.body.replace(' The district remembers a broken promise.',''):v.body)+'</p>'+electionReport(s)+districtRecord(s)+tray()+scoreCard(s))+
+ display(mast('Election night')+'<div class="splitview">'+stack(art(v.won?'election':'desk')+(s.dc?.union?regionalMap(s,true):'<div class="returns"><div>'+tag('Election score')+'<b>'+v.score+' <small>/ '+(v.threshold||72)+' needed</small></b></div>'+meter(Math.min(100,100*v.score/(v.threshold||72)))+'</div>')+'<h1>'+(v.won?'Four more years!':'A peaceful transfer.')+'</h1><p>'+(s.mandate?v.body.replace(' The district remembers a broken promise.',''):v.body)+'</p>'+electionReport(s)+districtRecord(s)+tray()+scoreCard(s))+
  stack('<div class="paper stack">'+tag('The '+president(s).split(' ')[1]+' memoir')+'<h2>'+v.legacy+'</h2><p>'+goalNames[s.goal]+' · '+s.progress+'% delivered</p><p>'+s.plans+' initiatives, '+s.responses+' responses</p><small style="color:#533b2c">Term '+s.seed+' • '+s.history.length+' decisions</small></div>'+
- publicImage(s)+fileHistory()+raceRecord()+stockRecord()+tradeRecord()+dealRecord()+reliefRecord()+historyNote()+(prior?panel(tag('Previous term • '+prior.seed)+'<p>'+prior.legacy+' · '+prior.score+' points</p>'):'')+
+ publicImage(s)+midRecord()+fileHistory()+raceRecord()+stockRecord()+tradeRecord()+dealRecord()+reliefRecord()+historyNote()+(prior?panel(tag('Previous term • '+prior.seed)+'<p>'+prior.legacy+' · '+prior.score+' points</p>'):'')+
  (s.arc?btn('Presidential library','library()')+btn('Next story • same team','nextStory()'):'')+
  btn('Try another cabinet','setup(true)','gold')+btn('Review the term','book()')+btn('Title screen','home()','plain'))+'</div>')
 }
@@ -5719,11 +6375,11 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){stopTestim
 function firstBriefing(c,options,extra){
  const storm=c.body.includes('long winter')?'long':'short'
  const question='Syrup is cutting off the hospital. A '+storm+' winter closure could cost $30B in reserves.'
- const instructions='<div class="firstHint">72 points wins · Preview, then sign.</div>'
+ const instructions='<div class="firstHint">'+(s.dc?.union?'270 electoral votes win':'72 points wins')+' · Preview, then sign.</div>'
  display(mast('President '+president(s).split(' ')[1])+'<div class="splitview opening">'+
  stack(art('spill','First response')+'<h1>'+c.title+'</h1><p class="info">'+question+'</p>')+
  stack(instructions+options+extra+
- '<details class="primer"><summary>How do I win?</summary><p>Win the election with 72 points. '+(s.mandate?'Approval counts for 32%, trust 20%, services 18% and Congress 10%. Your lowest measure counts for another 20%. Finish your promise and get '+metrics[R.tally(s).priority]+' to 65. Check your record for the math.':'Approval matters most. Trust, public services, Congress and keeping your promise also count.')+'</p><p>Each of 12 windows starts with time for your plans and emergencies. Crises can take both appointments. Press questions use neither.</p><p>Your cabinet advises you. You can overrule it. Five votes earn a joint statement. Four split the room. Fewer invite a leak.</p></details>'+
+ '<details class="primer"><summary>How do I win?</summary><p>'+(s.dc?.union?'Win 270 of 538 electoral votes. Campaign opens your regional map. National score and local events decide each region. ':'Win the election with 72 points. ')+(s.mandate?'Approval counts for 32%, trust 20%, services 18% and Congress 10%. Your lowest measure counts for another 20%. Finish your promise and get '+metrics[R.tally(s).priority]+' to 65. Check your record for the math.':'Approval matters most. Trust, public services, Congress and keeping your promise also count.')+'</p><p>Each of 12 windows starts with time for your plans and emergencies. Crises can take both appointments. Press questions use neither.</p><p>Your cabinet advises you. You can overrule it. Five votes earn a joint statement. Four split the room. Fewer invite a leak.</p></details>'+
  tray()+promiseLine()+btn('Presidential record','book()','plain'))+'</div>','firstDesk')
 }
 

@@ -1,33 +1,27 @@
-[![Executive Disorder · The Hill Files](presidency.jpg)](https://calke96861.github.io/Executive-Disorder-Releases/play.html)
+[![Executive Disorder · The Living Presidency](living-presidency.jpg)](https://calke96861.github.io/Executive-Disorder-Releases/play.html)
 
-# Executive Disorder
+# Executive Disorder · The Living Presidency
 
-You told America the clerks kept the tips. **The cashier kept the receipts.**
+You called an early lid. Then you went to a rally. **The microphone has questions.**
 
-**[Play the current browser edition](https://calke96861.github.io/Executive-Disorder-Releases/play.html)** · [Game page and video](https://calke96861.github.io/Executive-Disorder-Releases/#briefing) · [Download the offline HTML](https://github.com/calke96861/Executive-Disorder-Releases/releases/download/browser-hill-files-1/Executive-Disorder.html)
+**[Play now](https://calke96861.github.io/Executive-Disorder-Releases/play.html)** · [See the game](https://calke96861.github.io/Executive-Disorder-Releases/#briefing) · [Offline browser download](https://github.com/calke96861/Executive-Disorder-Releases/releases/download/v0.2.0/Executive-Disorder.html)
 
-## The Hill Files
+## Playtest 0.2.0
 
-Choose one of seven fictional presidents and appoint eight advisers from 24 candidates. Start in the White House. Set your own schedule, handle emergency calls or see how the press covers an early lid.
+Choose one of seven fictional presidents. Pick eight advisers from 24 candidates or start with the default team. Select **Run my own day** for the White House dashboard. A fresh term enables the new rules. Existing saves keep their original rules.
 
-Open **White House → Hill files**. Pick any of ten optional stories through window 11. A prior decision can unlock a fourth response. Staff and congressional sponsors remember what you did. A whistleblower can take evidence to a committee, and Tucker can put your promise on tape.
+<p align="center"><img width="30%" src="living-Office.png" alt="White House dashboard"> <img width="30%" src="living-Chirper.png" alt="Chirper"> <img width="30%" src="living-Midterms.png" alt="A divided Congress"></p>
 
-<p align="center"><img width="30%" src="HillFiles.png" alt="House and Senate files"> <img width="30%" src="Kiosk.png" alt="Passport tips"> <img width="30%" src="Whistleblower.png" alt="A whistleblower comes forward"></p>
+- **Before the midterms** · Choose a region and spend campaign credits on House organizing or Senate ads. On Chirper, eight governors and three founders compete for your attention.
+- **After window six** · Your allies can offer floor time. An opposition House can demand your records. Congressional support affects bills and military extensions.
+- **Between appearances** · Investigate a whistleblower’s evidence, manage an emergency from Marine One or negotiate with foreign leaders. The fictional Union 100 moves even if you stay silent.
+- **Election night** · Win 270 of 538 electoral votes across eight fictional regions. Tap a region to see which promises, visits and controversies moved the result.
 
-- **Campaign trail** · Meet voters, raise private funds and decide what to do when your rival approaches your VP. Your own remarks can become an attack ad.
-- **East Wing files** · Investigate a fictional alien bunker rumor. Check back next window for the contractor’s explanation.
-- **Governing** · Keep the parks open, get a law through local rollout and protect clinic deliveries during a freight dispute.
-- **Economy and trade** · Talk to the press about rates and watch the fictional Union 100 react. A jobs estimate can change when late payrolls arrive.
+## Phone downloads
 
-Start a fresh term to play the campaign. Earlier saves keep their original rules.
+[Signed Android test APK](https://github.com/calke96861/Executive-Disorder-Releases/releases/download/v0.2.0/Executive-Disorder-0.2.0.apk) · [Unsigned iPhone IPA](https://github.com/calke96861/Executive-Disorder-Releases/releases/download/v0.2.0/Executive-Disorder-0.2.0-unsigned.ipa) · [Release notes and checksums](https://github.com/calke96861/Executive-Disorder-Releases/releases/tag/v0.2.0)
 
-Reach 72 election points by the end of window 12 to win another term. Conviction ends a presidency early. Saves stay in this browser. Export your term before switching devices.
-
-[Watch Special delivery](https://calke96861.github.io/Executive-Disorder-Releases/arrow.mp4) · [Browse current screenshots](https://calke96861.github.io/Executive-Disorder-Releases/#briefing)
-
-## Original mobile archive
-
-The [Android APK and unsigned iPhone IPA](https://github.com/calke96861/Executive-Disorder-Releases/releases/tag/v0.1.0) contain the older 0.1.0 playtest. The IPA requires signing and provisioning. Play the browser edition for the latest features.
+Android 9+ with a current WebView. The iOS 16+ IPA requires signing and provisioning. For immediate iPhone play, use the browser link. Export saves before upgrading or switching devices. Physical phone testing is pending.
 
 ## The ballot
 
